@@ -46,8 +46,7 @@ public class WaterballEntity extends AbstractMagicProjectileEntity {
         if (this.getTrappedEntityId() != -1) {
             net.minecraft.world.entity.Entity targetEntity = this.level().getEntity(this.getTrappedEntityId());
             if (targetEntity instanceof LivingEntity target && target.isAlive()) {
-                double visualOffset = this.getChargeScale() * 0.125;
-                this.setPos(target.getX(), target.getY() + target.getBbHeight() / 2.0 - visualOffset, target.getZ());
+                this.setPos(target.getX(), target.getY() + target.getBbHeight() / 2.0, target.getZ());
                 this.setDeltaMovement(Vec3.ZERO);
                 
                 if (!this.level().isClientSide) {
@@ -65,12 +64,12 @@ public class WaterballEntity extends AbstractMagicProjectileEntity {
                         this.discard();
                     }
                 } else {
-                    float scale = this.getChargeScale();
+                    float spread = this.getChargeScale() * 0.375f;
                     for (int i = 0; i < 3; i++) {
                         this.level().addParticle(ParticleTypes.BUBBLE, 
-                            this.getX() + (this.random.nextDouble() - 0.5) * scale, 
-                            this.getY() + (this.random.nextDouble() - 0.5) * scale, 
-                            this.getZ() + (this.random.nextDouble() - 0.5) * scale, 
+                            this.getX() + (this.random.nextDouble() - 0.5) * spread, 
+                            this.getY() + (this.random.nextDouble() - 0.5) * spread, 
+                            this.getZ() + (this.random.nextDouble() - 0.5) * spread, 
                             0.0D, 0.1D, 0.0D);
                     }
                 }
@@ -113,10 +112,10 @@ public class WaterballEntity extends AbstractMagicProjectileEntity {
                     this.maxTrappedTicks = (int) (durationSeconds * 20.0f);
                     
                     // Visually scale up to envelop the entity.
-                    // The base Waterball model is 4 pixels (0.25 blocks) wide. 
-                    // To envelop an entity of height H, we need scale = H / 0.25 = H * 4.
-                    // We use H * 5.0f for a nice comfortable bubble around the target.
-                    this.setChargeScale(Math.max(5.0f, target.getBbHeight() * 5.0f));
+                    // The Waterball shell is 6 pixels (0.375 blocks) wide/tall.
+                    // Scaling by max(height, width) * 3.5f gives ~1.31x the mob's largest dimension so the mob fits cleanly inside.
+                    float targetSize = Math.max(target.getBbHeight(), target.getBbWidth());
+                    this.setChargeScale(Math.max(2.5f, targetSize * 3.5f));
                     return; // Do not discard
                 } else {
                     // Normal heavy damage for non-trapping hits

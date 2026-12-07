@@ -19,6 +19,7 @@ public class ClientSandstormTracker {
      * Alpha = 132 (0x84), Red = 228 (0xE4), Green = 188 (0xBC), Blue = 116 (0x74)
      */
     public static final int SAND_CAMOUFLAGE_COLOR = (132 << 24) | (228 << 16) | (188 << 8) | 116;
+    public static final int SHADOW_CAMOUFLAGE_COLOR = (110 << 24) | (180 << 16) | (140 << 8) | 240;
 
     private static final Set<SandstormEntity> ACTIVE_STORMS = Collections.newSetFromMap(new WeakHashMap<>());
     private static final ThreadLocal<LivingEntity> CURRENT_RENDERING_ENTITY = new ThreadLocal<>();
@@ -40,6 +41,14 @@ public class ClientSandstormTracker {
             return false;
         }
 
+        if (entity instanceof com.mushokucraft.entity.NorthGodCloneEntity) {
+            return true;
+        }
+
+        if (entity.hasEffect(com.mushokucraft.init.ModEffects.holder(com.mushokucraft.init.ModEffects.SHADOW_CAMOUFLAGE))) {
+            return true;
+        }
+
         double radius = MushokuConfig.SANDSTORM_RADIUS.get();
         double radiusSq = radius * radius;
 
@@ -58,6 +67,14 @@ public class ClientSandstormTracker {
         return false;
     }
 
+    public static int getColor(LivingEntity entity) {
+        if (entity instanceof com.mushokucraft.entity.NorthGodCloneEntity
+                || (entity != null && entity.hasEffect(com.mushokucraft.init.ModEffects.holder(com.mushokucraft.init.ModEffects.SHADOW_CAMOUFLAGE)))) {
+            return SHADOW_CAMOUFLAGE_COLOR;
+        }
+        return SAND_CAMOUFLAGE_COLOR;
+    }
+
     public static void setCurrentEntity(LivingEntity entity) {
         CURRENT_RENDERING_ENTITY.set(entity);
     }
@@ -69,5 +86,10 @@ public class ClientSandstormTracker {
     public static boolean isCurrentEntityCamouflaged() {
         LivingEntity current = CURRENT_RENDERING_ENTITY.get();
         return current != null && isCamouflaged(current);
+    }
+
+    public static int getCurrentColor() {
+        LivingEntity current = CURRENT_RENDERING_ENTITY.get();
+        return getColor(current);
     }
 }

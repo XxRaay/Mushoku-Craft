@@ -11,7 +11,6 @@ import dev.architectury.registry.registries.DeferredRegister;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.CreativeModeTab;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ItemLike;
 
 import java.util.function.Supplier;
@@ -21,24 +20,69 @@ public class ModCreativeTabs {
 
     public static final Supplier<CreativeModeTab> MUSHOKU_TAB = TABS.register("mushoku_tab", () -> CreativeModeTab.builder(CreativeModeTab.Row.TOP, 0)
             .title(Component.translatable("itemGroup.mushokucraft"))
-            .icon(() -> Items.DIAMOND_SWORD.getDefaultInstance())
+            .icon(() -> ModItems.WATER_MAGIC_BOOK.get().getDefaultInstance())
             .displayItems((params, output) -> {
                 output.accept(ModItems.WATER_MAGIC_BOOK.get());
                 output.accept(ModItems.FIRE_MAGIC_BOOK.get());
                 output.accept(ModItems.EARTH_MAGIC_BOOK.get());
                 output.accept(ModItems.WIND_MAGIC_BOOK.get());
+                output.accept(ModItems.HEALING_MAGIC_BOOK.get());
+                output.accept(ModItems.ANCIENT_BARRIER_GRIMOIRE.get());
                 output.accept(ModItems.SWORD_GOD_SCROLL.get());
+                output.accept(ModItems.NORTH_GOD_SCROLL.get());
+                output.accept(ModItems.WATER_GOD_SCROLL.get());
+                output.accept(ModItems.WATER_KING_SCROLL.get());
+                output.accept(ModItems.FIRE_KING_SCROLL.get());
+                output.accept(ModItems.EARTH_KING_SCROLL.get());
+                output.accept(ModItems.WIND_KING_SCROLL.get());
+                output.accept(ModItems.HEALING_KING_SCROLL.get());
                 output.accept(ModItems.SABERTOOTH_WOLF_SPAWN_EGG.get());
+                output.accept(ModItems.ARCANE_TOAD_SPAWN_EGG.get());
+                output.accept(ModItems.ENT_SPAWN_EGG.get());
+                output.accept(ModItems.RED_DRAGON_SPAWN_EGG.get());
+                output.accept(ModItems.RIFT_STALKER_SPAWN_EGG.get());
+                output.accept(ModItems.WARP_SENTINEL_SPAWN_EGG.get());
+                output.accept(ModItems.MANATITE_HYDRA_SPAWN_EGG.get());
+                output.accept(ModItems.LIVING_AEGIS_SPAWN_EGG.get());
+                output.accept(ModItems.SEAL_WEAVER_SPAWN_EGG.get());
+                output.accept(ModItems.BASTION_ARCHON_SPAWN_EGG.get());
                 output.accept(ModItems.HUNTING_KNIFE.get());
                 output.accept(ModItems.MAGE_MEAT.get());
                 output.accept(ModItems.SABERTOOTH_LEATHER.get());
+                output.accept(ModItems.SABERTOOTH_CORE.get());
+                output.accept(ModItems.ARCANE_TOAD_CORE.get());
+                output.accept(ModItems.ENT_CORE.get());
+                output.accept(ModItems.RED_DRAGON_CORE.get());
+                output.accept(ModItems.RED_DRAGON_SCALE.get());
+                output.accept(ModItems.RIFT_STALKER_CORE.get());
+                output.accept(ModItems.MANATITE_HYDRA_CORE.get());
+                output.accept(ModItems.LIVING_AEGIS_CORE.get());
+                output.accept(ModItems.BASTION_ARCHON_CORE.get());
+                output.accept(ModItems.MANATITE_SCALE.get());
+                output.accept(ModItems.KEKKAI_CRYSTAL_SHARD.get());
                 output.accept(ModItems.MODULAR_ANVIL.get());
                 output.accept(ModItems.MAGE_WORKBENCH.get());
                 output.accept(ModItems.BLANK_CANVAS.get());
                 output.accept(ModItems.MAGIC_CIRCLE.get());
+                output.accept(ModItems.HERBALIST_BOOK.get());
+                output.accept(ModItems.CUSTOM_ELIXIR.get());
                 output.accept(ModItems.SMALL_MANA_CRYSTAL.get());
                 output.accept(ModItems.MEDIUM_MANA_CRYSTAL.get());
                 output.accept(ModItems.LARGE_MANA_CRYSTAL.get());
+                output.accept(ModBlocks.TELEPORT_LABYRINTH_STONE.get());
+                output.accept(ModBlocks.TELEPORT_LABYRINTH_BRICKS.get());
+                output.accept(ModBlocks.TELEPORT_LABYRINTH_PILLAR.get());
+                output.accept(ModBlocks.TELEPORT_LABYRINTH_RUNIC_LAMP.get());
+                output.accept(ModBlocks.TELEPORT_LABYRINTH_FLOOR_TILE.get());
+                output.accept(ModBlocks.BARRIER_LABYRINTH_STONE.get());
+                output.accept(ModBlocks.BARRIER_LABYRINTH_BRICKS.get());
+                output.accept(ModBlocks.BARRIER_LABYRINTH_MOSSY_BRICKS.get());
+                output.accept(ModBlocks.BARRIER_LABYRINTH_PILLAR.get());
+                output.accept(ModBlocks.BARRIER_LABYRINTH_RUNIC_LAMP.get());
+                output.accept(ModBlocks.DUNGEON_SPAWN_MARKER.get());
+                output.accept(ModBlocks.DUNGEON_BARRIER_GATE.get());
+                output.accept(ModBlocks.DUNGEON_SEAL_PEDESTAL.get());
+                output.accept(ModBlocks.DUNGEON_FLOOR_PORTAL.get());
             }).build());
 
     public static final Supplier<CreativeModeTab> MAGIC_CIRCLES_TAB = TABS.register("magic_circles_tab", () -> CreativeModeTab.builder(CreativeModeTab.Row.TOP, 1)
@@ -122,6 +166,80 @@ public class ModCreativeTabs {
                 }
                 output.accept(InscribedManuscriptItem.create(creationPattern, com.mushokucraft.magic.circle.MagicCreationCircleType.ID, 1));
                 output.accept(InscribedManuscriptItem.create(creationPattern, com.mushokucraft.magic.circle.MagicCreationCircleType.ID, 3));
+            }).build());
+
+    public static final Supplier<CreativeModeTab> STAFFS_TAB = TABS.register("staffs_tab", () -> CreativeModeTab.builder(CreativeModeTab.Row.TOP, 3)
+            .title(Component.translatable("itemGroup.mushokucraft.staffs"))
+            .icon(() -> ModItems.AQUA_HEARTIA.get().getDefaultInstance())
+            .displayItems((params, output) -> {
+                // Basic Staff
+                output.accept(ModItems.APPRENTICE_STAFF.get());
+
+                // School Adept Staffs
+                output.accept(ModItems.WATER_ADEPT_STAFF.get());
+                output.accept(ModItems.FIRE_ADEPT_STAFF.get());
+                output.accept(ModItems.EARTH_ADEPT_STAFF.get());
+                output.accept(ModItems.WIND_ADEPT_STAFF.get());
+
+                // School Archmage Staffs
+                output.accept(ModItems.WATER_ARCHMAGE_STAFF.get());
+                output.accept(ModItems.FIRE_ARCHMAGE_STAFF.get());
+                output.accept(ModItems.EARTH_ARCHMAGE_STAFF.get());
+                output.accept(ModItems.WIND_ARCHMAGE_STAFF.get());
+
+                // Unique Character Staffs
+                output.accept(ModItems.AQUA_HEARTIA.get());
+                output.accept(ModItems.ROXY_STAFF.get());
+                output.accept(ModItems.SYLPHIE_WAND.get());
+
+                // Mythic / Strongest Staffs
+                output.accept(ModItems.LAPLACE_STAFF.get());
+                output.accept(ModItems.CELESTIAL_ARCHMAGE_STAFF.get());
+            }).build());
+
+    public static final Supplier<CreativeModeTab> ARMOR_TAB = TABS.register("armor_tab", () -> CreativeModeTab.builder(CreativeModeTab.Row.TOP, 4)
+            .title(Component.translatable("itemGroup.mushokucraft.armor"))
+            .icon(() -> ModItems.RED_DRAGON_SCALE_HELMET.get().getDefaultInstance())
+            .displayItems((params, output) -> {
+                output.accept(ModItems.RED_DRAGON_SCALE_HELMET.get());
+                output.accept(ModItems.RED_DRAGON_SCALE_CHESTPLATE.get());
+                output.accept(ModItems.RED_DRAGON_SCALE_LEGGINGS.get());
+                output.accept(ModItems.RED_DRAGON_SCALE_BOOTS.get());
+
+                output.accept(ModItems.SWORD_MASTER_HELMET.get());
+                output.accept(ModItems.SWORD_MASTER_CHESTPLATE.get());
+                output.accept(ModItems.SWORD_MASTER_LEGGINGS.get());
+                output.accept(ModItems.SWORD_MASTER_BOOTS.get());
+
+                output.accept(ModItems.SABERTOOTH_DUELIST_HELMET.get());
+                output.accept(ModItems.SABERTOOTH_DUELIST_CHESTPLATE.get());
+                output.accept(ModItems.SABERTOOTH_DUELIST_LEGGINGS.get());
+                output.accept(ModItems.SABERTOOTH_DUELIST_BOOTS.get());
+
+                output.accept(ModItems.MAGE_KNIGHT_HELMET.get());
+                output.accept(ModItems.MAGE_KNIGHT_CHESTPLATE.get());
+                output.accept(ModItems.MAGE_KNIGHT_LEGGINGS.get());
+                output.accept(ModItems.MAGE_KNIGHT_BOOTS.get());
+
+                output.accept(ModItems.WATER_ARCHMAGE_HELMET.get());
+                output.accept(ModItems.WATER_ARCHMAGE_CHESTPLATE.get());
+                output.accept(ModItems.WATER_ARCHMAGE_LEGGINGS.get());
+                output.accept(ModItems.WATER_ARCHMAGE_BOOTS.get());
+
+                output.accept(ModItems.FIRE_ARCHMAGE_HELMET.get());
+                output.accept(ModItems.FIRE_ARCHMAGE_CHESTPLATE.get());
+                output.accept(ModItems.FIRE_ARCHMAGE_LEGGINGS.get());
+                output.accept(ModItems.FIRE_ARCHMAGE_BOOTS.get());
+
+                output.accept(ModItems.EARTH_ARCHMAGE_HELMET.get());
+                output.accept(ModItems.EARTH_ARCHMAGE_CHESTPLATE.get());
+                output.accept(ModItems.EARTH_ARCHMAGE_LEGGINGS.get());
+                output.accept(ModItems.EARTH_ARCHMAGE_BOOTS.get());
+
+                output.accept(ModItems.WIND_ARCHMAGE_HELMET.get());
+                output.accept(ModItems.WIND_ARCHMAGE_CHESTPLATE.get());
+                output.accept(ModItems.WIND_ARCHMAGE_LEGGINGS.get());
+                output.accept(ModItems.WIND_ARCHMAGE_BOOTS.get());
             }).build());
 
     public static void register() {

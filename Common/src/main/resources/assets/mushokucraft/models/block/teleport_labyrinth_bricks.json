@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "mushokucraft:block/teleport_labyrinth_bricks"
+  }
+}

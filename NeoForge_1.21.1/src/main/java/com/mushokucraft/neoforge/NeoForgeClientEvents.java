@@ -27,6 +27,9 @@ public class NeoForgeClientEvents {
                 ModItems.MODULAR_KATANA.get(),
                 ModItems.MODULAR_RAPIER.get()
         );
+        event.register(com.mushokucraft.client.render.ModItemColors::getElixirColor,
+                ModItems.CUSTOM_ELIXIR.get()
+        );
     }
 
 
@@ -79,5 +82,29 @@ public class NeoForgeClientEvents {
                 return this.renderer;
             }
         }, ModItems.WIND_MAGIC_BOOK.get());
+
+        event.registerItem(new IClientItemExtensions() {
+            private MagicBookItemRenderer renderer;
+
+            @Override
+            public BlockEntityWithoutLevelRenderer getCustomRenderer() {
+                if (this.renderer == null) {
+                    this.renderer = new MagicBookItemRenderer("healing_magic_book", "healing_magic_book", "healing_magic_book");
+                }
+                return this.renderer;
+            }
+        }, ModItems.HEALING_MAGIC_BOOK.get());
+
+        event.registerItem(new IClientItemExtensions() {
+            private MagicBookItemRenderer renderer;
+
+            @Override
+            public BlockEntityWithoutLevelRenderer getCustomRenderer() {
+                if (this.renderer == null) {
+                    this.renderer = new MagicBookItemRenderer("ancient_barrier_grimoire", "ancient_barrier_grimoire", "ancient_barrier_grimoire");
+                }
+                return this.renderer;
+            }
+        }, ModItems.ANCIENT_BARRIER_GRIMOIRE.get());
     }
 }

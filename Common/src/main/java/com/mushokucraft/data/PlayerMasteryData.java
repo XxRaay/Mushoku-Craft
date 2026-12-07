@@ -19,7 +19,11 @@ public class PlayerMasteryData
     private float fireMastery = 0.0f;
     private float earthMastery = 0.0f;
     private float windMastery = 0.0f;
+    private float healingMastery = 0.0f;
+    private float barrierMastery = 0.0f;
     private boolean unlockedLongswordOfSilence = false;
+    private boolean unlockedNorthGodSmokeClones = false;
+    private boolean unlockedWaterGodDomain = false;
     private final Map<ResourceLocation, Float> spellMasteryMap = new HashMap<ResourceLocation, Float>();
     private float baseSwordMastery;
     private float swordGodMastery;
@@ -72,6 +76,61 @@ public class PlayerMasteryData
         return java.util.Collections.unmodifiableSet(this.studiedCircles);
     }
 
+    private final java.util.Map<ResourceLocation, Integer> discoveredPlantTraits = new java.util.HashMap<ResourceLocation, Integer>();
+
+    public boolean isPlantDiscovered(ResourceLocation plantId) {
+        return this.discoveredPlantTraits.getOrDefault(plantId, 0) > 0;
+    }
+
+    public boolean isPlantFullyDiscovered(ResourceLocation plantId) {
+        return getDiscoveredTraits(plantId) == com.mushokucraft.alchemy.plant.PlantTrait.ALL_MASK;
+    }
+
+    public boolean studySpecificTrait(ResourceLocation plantId, com.mushokucraft.alchemy.plant.PlantTrait trait) {
+        int currentMask = this.discoveredPlantTraits.getOrDefault(plantId, 0);
+        if ((currentMask & trait.getMask()) != 0) {
+            return false;
+        }
+        this.discoveredPlantTraits.put(plantId, currentMask | trait.getMask());
+        return true;
+    }
+
+    public int getDiscoveredTraits(ResourceLocation plantId) {
+        return this.discoveredPlantTraits.getOrDefault(plantId, 0);
+    }
+
+    public boolean isTraitDiscovered(ResourceLocation plantId, com.mushokucraft.alchemy.plant.PlantTrait trait) {
+        return (getDiscoveredTraits(plantId) & trait.getMask()) != 0;
+    }
+
+    public com.mushokucraft.alchemy.plant.PlantTrait studyPlantTrait(ResourceLocation plantId) {
+        int currentMask = this.discoveredPlantTraits.getOrDefault(plantId, 0);
+        java.util.List<com.mushokucraft.alchemy.plant.PlantTrait> unrevealed = new java.util.ArrayList<>();
+        for (com.mushokucraft.alchemy.plant.PlantTrait trait : com.mushokucraft.alchemy.plant.PlantTrait.values()) {
+            if ((currentMask & trait.getMask()) == 0) {
+                unrevealed.add(trait);
+            }
+        }
+        if (unrevealed.isEmpty()) {
+            return null; // Fully discovered!
+        }
+        com.mushokucraft.alchemy.plant.PlantTrait picked = unrevealed.get(java.util.concurrent.ThreadLocalRandom.current().nextInt(unrevealed.size()));
+        this.discoveredPlantTraits.put(plantId, currentMask | picked.getMask());
+        return picked;
+    }
+
+    public void setDiscoveredTraits(ResourceLocation plantId, int mask) {
+        this.discoveredPlantTraits.put(plantId, mask);
+    }
+
+    public java.util.Map<ResourceLocation, Integer> getDiscoveredPlantTraits() {
+        return java.util.Collections.unmodifiableMap(this.discoveredPlantTraits);
+    }
+
+    public java.util.Set<ResourceLocation> getDiscoveredPlants() {
+        return this.discoveredPlantTraits.keySet();
+    }
+
     public PlayerMasteryData() {
         this.mana = ((Double)MushokuConfig.DEFAULT_MANA.get()).floatValue();
         this.maxMana = ((Double)MushokuConfig.DEFAULT_MAX_MANA.get()).floatValue();
@@ -86,7 +145,14 @@ public class PlayerMasteryData
         return this.maxMana;
     }
 
+    private static float clampFinite(float val, float min, float max) {
+        return Float.isFinite(val) ? Math.clamp(val, min, max) : min;
+    }
+
     public boolean consumeMana(float amount) {
+        if (!Float.isFinite(amount) || amount < 0.0f) {
+            return false;
+        }
         if (this.mana >= amount) {
             this.mana -= amount;
             return true;
@@ -99,7 +165,10 @@ public class PlayerMasteryData
     }
 
     public void regenMana(float amount, float maxLimit) {
-        this.mana = Math.min(this.mana + amount, maxLimit);
+        if (!Float.isFinite(amount) || amount <= 0.0f || !Float.isFinite(maxLimit)) {
+            return;
+        }
+        this.mana = Math.min(this.mana + amount, Math.max(0.0f, maxLimit));
     }
 
     public void fullRestore() {
@@ -117,6 +186,8 @@ public class PlayerMasteryData
             case MagicSchool.FIRE -> this.fireMastery;
             case MagicSchool.EARTH -> this.earthMastery;
             case MagicSchool.WIND -> this.windMastery;
+            case MagicSchool.HEALING -> this.healingMastery;
+            case MagicSchool.BARRIER -> this.barrierMastery;
             case MagicSchool.SWORD_ARTS -> this.getStanceMastery(SwordStyle.SWORD_GOD);
         };
     }
@@ -139,25 +210,42 @@ public class PlayerMasteryData
                 this.windMastery = Math.min(1.0f, this.windMastery + amount);
                 break;
             }
+            case HEALING: {
+                this.healingMastery = Math.min(1.0f, this.healingMastery + amount);
+                break;
+            }
+            case BARRIER: {
+                this.barrierMastery = Math.min(1.0f, this.barrierMastery + amount);
+                break;
+            }
         }
     }
 
     public void setSchoolMastery(MagicSchool school, float amount) {
+        float clamped = clampFinite(amount, 0.0f, 1.0f);
         switch (school) {
             case WATER: {
-                this.waterMastery = Math.clamp(amount, 0.0f, 1.0f);
+                this.waterMastery = clamped;
                 break;
             }
             case FIRE: {
-                this.fireMastery = Math.clamp(amount, 0.0f, 1.0f);
+                this.fireMastery = clamped;
                 break;
             }
             case EARTH: {
-                this.earthMastery = Math.clamp(amount, 0.0f, 1.0f);
+                this.earthMastery = clamped;
                 break;
             }
             case WIND: {
-                this.windMastery = Math.clamp(amount, 0.0f, 1.0f);
+                this.windMastery = clamped;
+                break;
+            }
+            case HEALING: {
+                this.healingMastery = clamped;
+                break;
+            }
+            case BARRIER: {
+                this.barrierMastery = clamped;
                 break;
             }
         }
@@ -168,12 +256,14 @@ public class PlayerMasteryData
     }
 
     public void addSpellMastery(ResourceLocation spellId, float amount) {
+        if (spellId == null || !Float.isFinite(amount) || amount <= 0.0f) return;
         float current = this.getSpellMastery(spellId);
         this.spellMasteryMap.put(spellId, Float.valueOf(Math.min(1.0f, current + amount)));
     }
 
     public void setSpellMastery(ResourceLocation spellId, float amount) {
-        this.spellMasteryMap.put(spellId, Float.valueOf(Math.clamp(amount, 0.0f, 1.0f)));
+        if (spellId == null) return;
+        this.spellMasteryMap.put(spellId, Float.valueOf(clampFinite(amount, 0.0f, 1.0f)));
     }
 
     public float getStanceMastery(SwordStyle stance) {
@@ -189,15 +279,15 @@ public class PlayerMasteryData
     }
 
     public void setSwordGodMastery(float mastery) {
-        this.swordGodMastery = Math.clamp(mastery, 0.0f, 1.0f);
+        this.swordGodMastery = clampFinite(mastery, 0.0f, 1.0f);
     }
 
     public void setWaterGodMastery(float mastery) {
-        this.waterGodMastery = Math.clamp(mastery, 0.0f, 1.0f);
+        this.waterGodMastery = clampFinite(mastery, 0.0f, 1.0f);
     }
 
     public void setNorthGodMastery(float mastery) {
-        this.northGodMastery = Math.clamp(mastery, 0.0f, 1.0f);
+        this.northGodMastery = clampFinite(mastery, 0.0f, 1.0f);
     }
 
     public SwordStyle getActiveStance() {
@@ -274,19 +364,21 @@ public class PlayerMasteryData
     }
 
     public void setMana(float amount) {
-        this.mana = Math.max(0.0f, amount);
+        this.mana = Float.isFinite(amount) ? Math.max(0.0f, amount) : 0.0f;
     }
 
     public void setMana(float amount, float maxLimit) {
-        this.mana = Math.max(0.0f, Math.min(amount, maxLimit));
+        float safeAmount = Float.isFinite(amount) ? amount : 0.0f;
+        float safeLimit = Float.isFinite(maxLimit) ? Math.max(0.0f, maxLimit) : 0.0f;
+        this.mana = Math.max(0.0f, Math.min(safeAmount, safeLimit));
     }
 
     public void setMaxMana(float amount) {
-        this.maxMana = amount;
+        this.maxMana = Float.isFinite(amount) ? Math.max(0.0f, amount) : 0.0f;
     }
 
     public void addMaxMana(float amount) {
-        if (amount <= 0.0f) {
+        if (!Float.isFinite(amount) || amount <= 0.0f) {
             return;
         }
         double cap = MushokuConfig.MAX_MANA_CAP.get();
@@ -298,7 +390,7 @@ public class PlayerMasteryData
     }
 
     public void setManaRegenRate(float amount) {
-        this.manaRegenRate = amount;
+        this.manaRegenRate = Float.isFinite(amount) ? Math.max(0.0f, amount) : 0.0f;
     }
 
     public float getManaRegenRate() {
@@ -311,6 +403,22 @@ public class PlayerMasteryData
 
     public void setUnlockedLongswordOfSilence(boolean unlocked) {
         this.unlockedLongswordOfSilence = unlocked;
+    }
+
+    public boolean hasUnlockedNorthGodSmokeClones() {
+        return this.unlockedNorthGodSmokeClones;
+    }
+
+    public void setUnlockedNorthGodSmokeClones(boolean unlocked) {
+        this.unlockedNorthGodSmokeClones = unlocked;
+    }
+
+    public boolean hasUnlockedWaterGodDomain() {
+        return this.unlockedWaterGodDomain;
+    }
+
+    public void setUnlockedWaterGodDomain(boolean unlocked) {
+        this.unlockedWaterGodDomain = unlocked;
     }
 
     public void setItemCooldownEnd(ResourceLocation itemId, long endTimeMillis) {
@@ -330,6 +438,8 @@ public class PlayerMasteryData
         tag.putFloat("FireMastery", this.fireMastery);
         tag.putFloat("EarthMastery", this.earthMastery);
         tag.putFloat("WindMastery", this.windMastery);
+        tag.putFloat("HealingMastery", this.healingMastery);
+        tag.putFloat("BarrierMastery", this.barrierMastery);
         CompoundTag spellsTag = new CompoundTag();
         for (Map.Entry<ResourceLocation, Float> entry : this.spellMasteryMap.entrySet()) {
             spellsTag.putFloat(entry.getKey().toString(), entry.getValue().floatValue());
@@ -347,6 +457,8 @@ public class PlayerMasteryData
         tag.putBoolean("UnlockedNorthGod", this.unlockedNorthGod);
         tag.putInt("ShieldBlocks", this.shieldBlocks);
         tag.putBoolean("UnlockedLongswordOfSilence", this.unlockedLongswordOfSilence);
+        tag.putBoolean("UnlockedNorthGodSmokeClones", this.unlockedNorthGodSmokeClones);
+        tag.putBoolean("UnlockedWaterGodDomain", this.unlockedWaterGodDomain);
         CompoundTag cdTag = new CompoundTag();
         for (Map.Entry<ResourceLocation, Long> entry : this.itemCooldownEnds.entrySet()) {
             cdTag.putLong(entry.getKey().toString(), entry.getValue().longValue());
@@ -358,6 +470,12 @@ public class PlayerMasteryData
             circlesTag.add(net.minecraft.nbt.StringTag.valueOf(id.toString()));
         }
         tag.put("StudiedCircles", (Tag)circlesTag);
+
+        CompoundTag plantTraitsTag = new CompoundTag();
+        for (Map.Entry<ResourceLocation, Integer> entry : this.discoveredPlantTraits.entrySet()) {
+            plantTraitsTag.putInt(entry.getKey().toString(), entry.getValue());
+        }
+        tag.put("DiscoveredPlantTraits", plantTraitsTag);
 
         if (this.soulAnchorPos != null && this.soulAnchorDim != null) {
             tag.putInt("SoulAnchorX", this.soulAnchorPos.getX());
@@ -390,17 +508,22 @@ public class PlayerMasteryData
         this.fireMastery = tag.getFloat("FireMastery");
         this.earthMastery = tag.getFloat("EarthMastery");
         this.windMastery = tag.getFloat("WindMastery");
+        this.healingMastery = tag.getFloat("HealingMastery");
+        this.barrierMastery = tag.getFloat("BarrierMastery");
         this.spellMasteryMap.clear();
         if (tag.contains("SpellMastery")) {
             CompoundTag spellsTag = tag.getCompound("SpellMastery");
             for (String key : spellsTag.getAllKeys()) {
-                this.spellMasteryMap.put(ResourceLocation.parse((String)key), Float.valueOf(spellsTag.getFloat(key)));
+                ResourceLocation parsed = ResourceLocation.tryParse(key);
+                if (parsed != null) {
+                    this.spellMasteryMap.put(parsed, Float.valueOf(clampFinite(spellsTag.getFloat(key), 0.0f, 1.0f)));
+                }
             }
         }
         this.baseSwordMastery = tag.getFloat("BaseSwordMastery");
-        this.swordGodMastery = tag.getFloat("SwordGodMastery");
-        this.waterGodMastery = tag.getFloat("WaterGodMastery");
-        this.northGodMastery = tag.getFloat("NorthGodMastery");
+        this.swordGodMastery = clampFinite(tag.getFloat("SwordGodMastery"), 0.0f, 1.0f);
+        this.waterGodMastery = clampFinite(tag.getFloat("WaterGodMastery"), 0.0f, 1.0f);
+        this.northGodMastery = clampFinite(tag.getFloat("NorthGodMastery"), 0.0f, 1.0f);
         if (tag.contains("activeStance")) {
             try {
                 this.activeStance = SwordStyle.valueOf(tag.getString("activeStance"));
@@ -418,26 +541,62 @@ public class PlayerMasteryData
         if (tag.contains("UnlockedLongswordOfSilence")) {
             this.unlockedLongswordOfSilence = tag.getBoolean("UnlockedLongswordOfSilence");
         }
+        if (tag.contains("UnlockedNorthGodSmokeClones")) {
+            this.unlockedNorthGodSmokeClones = tag.getBoolean("UnlockedNorthGodSmokeClones");
+        }
+        if (tag.contains("UnlockedWaterGodDomain")) {
+            this.unlockedWaterGodDomain = tag.getBoolean("UnlockedWaterGodDomain");
+        }
         this.itemCooldownEnds.clear();
         if (tag.contains("ItemCooldownEnds")) {
             CompoundTag cdTag = tag.getCompound("ItemCooldownEnds");
             for (String key : cdTag.getAllKeys()) {
-                this.itemCooldownEnds.put(ResourceLocation.parse((String)key), cdTag.getLong(key));
+                ResourceLocation parsed = ResourceLocation.tryParse(key);
+                if (parsed != null) {
+                    this.itemCooldownEnds.put(parsed, cdTag.getLong(key));
+                }
             }
         }
         this.studiedCircles.clear();
         if (tag.contains("StudiedCircles", Tag.TAG_LIST)) {
             net.minecraft.nbt.ListTag circlesTag = tag.getList("StudiedCircles", Tag.TAG_STRING);
             for (int i = 0; i < circlesTag.size(); i++) {
-                this.studiedCircles.add(ResourceLocation.parse(circlesTag.getString(i)));
+                ResourceLocation parsed = ResourceLocation.tryParse(circlesTag.getString(i));
+                if (parsed != null) {
+                    this.studiedCircles.add(parsed);
+                }
+            }
+        }
+        this.discoveredPlantTraits.clear();
+        if (tag.contains("DiscoveredPlantTraits")) {
+            CompoundTag ptTag = tag.getCompound("DiscoveredPlantTraits");
+            for (String key : ptTag.getAllKeys()) {
+                ResourceLocation parsed = ResourceLocation.tryParse(key);
+                if (parsed != null) {
+                    this.discoveredPlantTraits.put(parsed, ptTag.getInt(key));
+                }
+            }
+        } else if (tag.contains("DiscoveredPlants", Tag.TAG_LIST)) {
+            net.minecraft.nbt.ListTag plantsTag = tag.getList("DiscoveredPlants", Tag.TAG_STRING);
+            for (int i = 0; i < plantsTag.size(); i++) {
+                ResourceLocation parsed = ResourceLocation.tryParse(plantsTag.getString(i));
+                if (parsed != null) {
+                    this.discoveredPlantTraits.put(parsed, 1);
+                }
             }
         }
         if (tag.contains("SoulAnchorX") && tag.contains("SoulAnchorDim")) {
-            this.soulAnchorPos = new net.minecraft.core.BlockPos(
-                    tag.getInt("SoulAnchorX"),
-                    tag.getInt("SoulAnchorY"),
-                    tag.getInt("SoulAnchorZ"));
-            this.soulAnchorDim = ResourceLocation.parse(tag.getString("SoulAnchorDim"));
+            ResourceLocation parsedDim = ResourceLocation.tryParse(tag.getString("SoulAnchorDim"));
+            if (parsedDim != null) {
+                this.soulAnchorPos = new net.minecraft.core.BlockPos(
+                        tag.getInt("SoulAnchorX"),
+                        tag.getInt("SoulAnchorY"),
+                        tag.getInt("SoulAnchorZ"));
+                this.soulAnchorDim = parsedDim;
+            } else {
+                this.soulAnchorPos = null;
+                this.soulAnchorDim = null;
+            }
         } else {
             this.soulAnchorPos = null;
             this.soulAnchorDim = null;

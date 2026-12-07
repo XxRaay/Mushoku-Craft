@@ -63,14 +63,17 @@ public class CreationCircleCategory implements IRecipeCategory<CreationCircleRec
             ingredients.add(new ItemStack(entry.getKey(), entry.getValue()));
         }
 
-        int[][] coords = {{10, 8}, {32, 8}, {10, 28}, {32, 28}};
+        int[][] coords = {
+                {8, 8}, {28, 8}, {48, 8},
+                {8, 28}, {28, 28}, {48, 28}
+        };
         for (int i = 0; i < ingredients.size() && i < coords.length; i++) {
             builder.addSlot(RecipeIngredientRole.INPUT, coords[i][0], coords[i][1])
                     .addItemStack(ingredients.get(i))
                     .setBackground(this.slotDrawable, -1, -1);
         }
 
-        builder.addSlot(RecipeIngredientRole.OUTPUT, 95, 18)
+        builder.addSlot(RecipeIngredientRole.OUTPUT, 104, 18)
                 .addItemStack(recipe.createOutput())
                 .setBackground(this.slotDrawable, -1, -1);
     }
@@ -78,7 +81,7 @@ public class CreationCircleCategory implements IRecipeCategory<CreationCircleRec
     @Override
     public void draw(CreationCircleRecipe recipe, IRecipeSlotsView recipeSlotsView, GuiGraphics guiGraphics, double mouseX, double mouseY) {
         var font = Minecraft.getInstance().font;
-        guiGraphics.drawString(font, "➔", 65, 22, 0x888888, false);
+        guiGraphics.drawString(font, "➔", 76, 22, 0x888888, false);
 
         Component manaText = Component.translatable("jei.mushokucraft.creation_circle.mana", (int) recipe.getRequiredMana());
         guiGraphics.drawString(font, manaText, 10, 50, 0x33AAFF, false);

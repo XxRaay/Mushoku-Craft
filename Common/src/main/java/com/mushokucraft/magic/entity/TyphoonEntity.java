@@ -4,6 +4,8 @@ import com.mushokucraft.accessory.AccessoryHelper;
 import com.mushokucraft.config.MushokuConfig;
 import com.mushokucraft.init.ModDamageTypes;
 import com.mushokucraft.init.ModEntities;
+import com.mushokucraft.magic.LocalizedRainStorm;
+import com.mushokucraft.magic.LocalizedRainTracker;
 import com.mushokucraft.magic.MagicSchool;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -32,7 +34,7 @@ import java.util.List;
  * Generates an overpowering gale-force tempest that paralyzes enemy movements, deflects incoming projectile barrages,
  * and bombards the battlefield with devastating high-pressure atmospheric microburst slams.
  */
-public class TyphoonEntity extends AbstractMagicProjectileEntity {
+public class TyphoonEntity extends AbstractMagicProjectileEntity implements LocalizedRainStorm {
 
     private int activeTicks = 0;
     private int galeTimer = 0;
@@ -76,16 +78,12 @@ public class TyphoonEntity extends AbstractMagicProjectileEntity {
         // Anchor directly to the caster's epicenter
         this.setPos(owner.getX(), owner.getY(), owner.getZ());
         this.setDeltaMovement(Vec3.ZERO);
+        LocalizedRainTracker.track(this);
 
         double radius = MushokuConfig.TYPHOON_RADIUS.get();
 
-        // 1. Saint-Rank Climate & Weather Manipulation
-        if (!this.level().isClientSide && this.level() instanceof ServerLevel serverLevel) {
-            if (!serverLevel.isRaining()) {
-                serverLevel.setWeatherParameters(0, 6000, true, true);
-            }
-
-            // Eye of the Hurricane: Caster receives atmospheric ward and movement enhancement
+        // 1. Eye of the Hurricane: Caster receives atmospheric ward and movement enhancement
+        if (!this.level().isClientSide && this.level() instanceof ServerLevel) {
             if (owner instanceof Player player) {
                 player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 30, 1, false, false, true));
                 player.resetFallDistance();
@@ -263,10 +261,66 @@ public class TyphoonEntity extends AbstractMagicProjectileEntity {
     }
 
     @Override
+    public Level getStormLevel() {
+        return this.level();
+    }
+
+    @Override
+    public boolean isStormActive() {
+        return !this.isRemoved() && this.isAlive();
+    }
+
+    @Override
+    public double getStormX() {
+        return this.getX();
+    }
+
+    @Override
+    public double getStormY() {
+        return this.getY();
+    }
+
+    @Override
+    public double getStormZ() {
+        return this.getZ();
+    }
+
+    @Override
+    public double getStormPrevX() {
+        return this.xo;
+    }
+
+    @Override
+    public double getStormPrevY() {
+        return this.yo;
+    }
+
+    @Override
+    public double getStormPrevZ() {
+        return this.zo;
+    }
+
+    @Override
+    public int getStormTickCount() {
+        return this.tickCount;
+    }
+
+    @Override
+    public double getRainRadius() {
+        double baseRadius = MushokuConfig.TYPHOON_RAIN_RADIUS.get();
+        double mult = Math.min(1.3, 0.95 + 0.15 * this.getChargeScale());
+        return baseRadius * (mult / 1.10);
+    }
+
+    @Override
+    public double getCloudRainTopY(double entityY) {
+        double yScale = 7.0 + Math.min(2.0, (this.getChargeScale() - 1.0) * 1.0);
+        return entityY + 18.0 + 0.9 * yScale;
+    }
+
+    @Override
     public void remove(RemovalReason reason) {
-        if (!this.level().isClientSide && this.level() instanceof ServerLevel serverLevel) {
-            serverLevel.setWeatherParameters(6000, 0, false, false);
-        }
+        LocalizedRainTracker.untrack(this);
         super.remove(reason);
     }
 }

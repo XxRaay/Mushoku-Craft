@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "activated=false,variant=teleport": {
+      "model": "mushokucraft:block/dungeon_seal_pedestal_teleport_off"
+    },
+    "activated=true,variant=teleport": {
+      "model": "mushokucraft:block/dungeon_seal_pedestal_teleport_on"
+    },
+    "activated=false,variant=barrier": {
+      "model": "mushokucraft:block/dungeon_seal_pedestal_barrier_off"
+    },
+    "activated=true,variant=barrier": {
+      "model": "mushokucraft:block/dungeon_seal_pedestal_barrier_on"
+    }
+  }
+}

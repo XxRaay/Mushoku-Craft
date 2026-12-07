@@ -36,6 +36,7 @@ public class ServerCastManager {
                 ActiveCast cast = iterator.next().getValue();
                 ServerPlayer player = cast.player;
                 if (player.isRemoved() || !player.isAlive()) {
+                    com.mushokucraft.network.SyncRemoteCastPacket.broadcastAround(player, cast.spell.getId(), 0, false);
                     iterator.remove();
                     continue;
                 }
@@ -58,7 +59,9 @@ public class ServerCastManager {
                     float speedModifier = MasteryCalculator.calculateQteSpeedModifier(schoolMastery, cast.spell.getRank().getTier());
                     float targetSizeModifier = MasteryCalculator.calculateQteTargetSize(cast.spell.getRank().getTier());
                     float perfectMultiplier = 0.4f * MasteryCalculator.calculateQteSizeModifier(schoolMastery);
-                    NetworkManager.sendToPlayer((ServerPlayer)player, (CustomPacketPayload)new QteTriggerPacket(randomKey, speedModifier, targetSizeModifier, perfectMultiplier));
+                    int qteMode = cast.spell.getRank().getTier() >= SpellRank.KING.getTier() ? 1 : 0;
+                    float dbdZoneStart = qteMode == 1 ? (float) (0.75 + Math.random() * 3.6) : 0.0f;
+                    NetworkManager.sendToPlayer((ServerPlayer)player, (CustomPacketPayload)new QteTriggerPacket(randomKey, speedModifier, targetSizeModifier, perfectMultiplier, qteMode, dbdZoneStart));
                     continue;
                 }
                 if (!immune && (cast.forceFizzle || cast.fizzleTick > 0 && cast.totalTicks - cast.remainingTicks >= cast.fizzleTick)) {
@@ -71,6 +74,7 @@ public class ServerCastManager {
                     ModGameEvents.syncMana(player, data);
                     player.removeEffect(MobEffects.MOVEMENT_SLOWDOWN);
                     NetworkManager.sendToPlayer((ServerPlayer)player, (CustomPacketPayload)new CastEndedPacket(CastEndedPacket.REASON_FIZZLE));
+                    com.mushokucraft.network.SyncRemoteCastPacket.broadcastAround(player, cast.spell.getId(), 0, false);
                     iterator.remove();
                     continue;
                 }
@@ -92,12 +96,17 @@ public class ServerCastManager {
                 }
                 player.removeEffect(MobEffects.MOVEMENT_SLOWDOWN);
                 NetworkManager.sendToPlayer((ServerPlayer)player, (CustomPacketPayload)new CastEndedPacket(CastEndedPacket.REASON_SUCCESS));
+                com.mushokucraft.network.SyncRemoteCastPacket.broadcastAround(player, cast.spell.getId(), 0, false);
                 iterator.remove();
             }
         });
 
         PlayerEvent.PLAYER_QUIT.register((player) -> {
-            activeCasts.remove(player.getUUID());
+            ActiveCast cast = activeCasts.remove(player.getUUID());
+            if (cast != null && player instanceof ServerPlayer sp) {
+                com.mushokucraft.network.SyncRemoteCastPacket.broadcastAround(sp, cast.spell.getId(), 0, false);
+            }
+            lockedTargetPositions.remove(player.getUUID());
         });
     }
 
@@ -110,6 +119,7 @@ public class ServerCastManager {
         if (cast != null) {
             player.removeEffect(MobEffects.MOVEMENT_SLOWDOWN);
             NetworkManager.sendToPlayer((ServerPlayer)player, (CustomPacketPayload)new CastEndedPacket(CastEndedPacket.REASON_CANCELLED));
+            com.mushokucraft.network.SyncRemoteCastPacket.broadcastAround(player, cast.spell.getId(), 0, false);
             return true;
         }
         return false;
@@ -132,6 +142,29 @@ public class ServerCastManager {
             }
             player.displayClientMessage(net.minecraft.network.chat.Component.translatable("message.mushokucraft.cast_interrupted"), true);
             NetworkManager.sendToPlayer((ServerPlayer)player, (CustomPacketPayload)new CastEndedPacket(CastEndedPacket.REASON_INTERRUPTED));
+            com.mushokucraft.network.SyncRemoteCastPacket.broadcastAround(player, cast.spell.getId(), 0, false);
+            return true;
+        }
+        return false;
+    }
+
+    public static boolean disturbCast(ServerPlayer player, net.minecraft.world.entity.Entity disruptor) {
+        ActiveCast cast = activeCasts.remove(player.getUUID());
+        if (cast != null) {
+            player.removeEffect(MobEffects.MOVEMENT_SLOWDOWN);
+            player.level().playSound(null, player.getX(), player.getY(), player.getZ(), net.minecraft.sounds.SoundEvents.AMETHYST_CLUSTER_BREAK, net.minecraft.sounds.SoundSource.PLAYERS, 1.3f, 0.75f);
+            if (player.level() instanceof net.minecraft.server.level.ServerLevel serverLevel) {
+                serverLevel.sendParticles(net.minecraft.core.particles.ParticleTypes.WITCH, player.getX(), player.getY() + 1.0, player.getZ(), 20, 0.4, 0.4, 0.4, 0.1);
+            }
+            PlayerMasteryData data = (PlayerMasteryData)PlayerMasteryProvider.get(player);
+            if (data != null) {
+                float baseCost = cast.spell.getEffectiveManaCost(data);
+                data.consumeMana(baseCost * 0.75f);
+                ModGameEvents.syncMana(player, data);
+            }
+            player.displayClientMessage(net.minecraft.network.chat.Component.translatable("message.mushokucraft.disturbed_magic"), true);
+            NetworkManager.sendToPlayer((ServerPlayer)player, (CustomPacketPayload)new CastEndedPacket(CastEndedPacket.REASON_INTERRUPTED));
+            com.mushokucraft.network.SyncRemoteCastPacket.broadcastAround(player, cast.spell.getId(), 0, false);
             return true;
         }
         return false;
@@ -157,7 +190,15 @@ public class ServerCastManager {
         PlayerMasteryData mastery = (PlayerMasteryData)PlayerMasteryProvider.get(player);
         float spellMastery = mastery.getSpellMastery(spell.getId());
         ArrayList<Integer> qteTicks = new ArrayList<Integer>();
-        if (!immune && effectiveFizzleTick > 0) {
+        if (!immune && spell.getRank().getTier() >= SpellRank.KING.getTier() && spellMastery < 1.0f && effectiveCastTime >= 40) {
+            // King-tier casting ALWAYS triggers multiple Dual-QTEs until Silent Casting (100% mastery)
+            int count = spellMastery < 0.5f ? 3 : 2;
+            for (int i = 1; i <= count; i++) {
+                float frac = (float) i / (count + 1);
+                qteTicks.add(Math.max(5, (int) (effectiveCastTime * frac)));
+            }
+            Collections.sort(qteTicks);
+        } else if (!immune && effectiveFizzleTick > 0) {
             qteTicks.add(effectiveCastTime - effectiveFizzleTick);
         }
         ActiveCast cast = new ActiveCast(player, spell, effectiveCastTime, effectiveFizzleTick, qteTicks);
@@ -167,6 +208,7 @@ public class ServerCastManager {
             cast.qteTriggerTicks.clear();
         }
         activeCasts.put(player.getUUID(), cast);
+        com.mushokucraft.network.SyncRemoteCastPacket.broadcastAround(player, spell.getId(), effectiveCastTime, true);
         if (!immune) {
             float schoolMastery = mastery.getSchoolMastery(spell.getSchool());
             double successChance = MasteryCalculator.calculateSpellSuccessChance(spellMastery, schoolMastery);

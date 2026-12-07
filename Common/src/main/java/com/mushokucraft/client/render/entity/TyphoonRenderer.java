@@ -3,6 +3,7 @@ package com.mushokucraft.client.render.entity;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
+import com.mushokucraft.client.render.model.TyphoonModel;
 import com.mushokucraft.config.MushokuConfig;
 import com.mushokucraft.magic.entity.TyphoonEntity;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -18,9 +19,14 @@ public class TyphoonRenderer extends EntityRenderer<TyphoonEntity> {
             ResourceLocation.fromNamespaceAndPath("mushokucraft", "textures/entity/typhoon_ground.png");
     private static final ResourceLocation VORTEX_TEXTURE =
             ResourceLocation.fromNamespaceAndPath("mushokucraft", "textures/entity/typhoon_vortex.png");
+    private static final ResourceLocation MODEL_TEXTURE =
+            ResourceLocation.fromNamespaceAndPath("mushokucraft", "textures/entity/typhoon.png");
+
+    private final TyphoonModel model;
 
     public TyphoonRenderer(EntityRendererProvider.Context context) {
         super(context);
+        this.model = new TyphoonModel(context.bakeLayer(TyphoonModel.LAYER_LOCATION));
     }
 
     @Override
@@ -83,6 +89,20 @@ public class TyphoonRenderer extends EntityRenderer<TyphoonEntity> {
                 r * 0.18F, 26.0F,
                 5.0F, 0.42F, ageInTicks,
                 235, 255, 255, 200);
+
+        // 3. 3D Blockbench Super-Typhoon Hurricane Crown & Eye Canopy (high overhead)
+        poseStack.pushPose();
+        float xzScale = 12.0F + Math.min(4.0F, (charge - 1.0F) * 2.0F);
+        float yScale = 7.0F + Math.min(2.0F, (charge - 1.0F) * 1.0F);
+        poseStack.translate(0.0F, 18.0F, 0.0F);
+        poseStack.scale(xzScale, yScale, xzScale);
+        poseStack.mulPose(Axis.XP.rotationDegrees(180.0F));
+        poseStack.translate(0.0F, -1.5F, 0.0F);
+
+        this.model.setupAnim(entity, 0.0F, 0.0F, ageInTicks, 0.0F, 0.0F);
+        VertexConsumer modelConsumer = buffer.getBuffer(RenderType.entityTranslucent(MODEL_TEXTURE));
+        this.model.renderToBuffer(poseStack, modelConsumer, fullBright, OverlayTexture.NO_OVERLAY, 0xFFFFFFFF);
+        poseStack.popPose();
 
         poseStack.popPose();
         super.render(entity, entityYaw, partialTicks, poseStack, buffer, packedLight);

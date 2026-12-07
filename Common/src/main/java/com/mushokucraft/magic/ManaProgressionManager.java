@@ -22,8 +22,12 @@ import java.util.UUID;
  */
 public class ManaProgressionManager {
 
-    private static final Map<UUID, Long> LAST_EXHAUSTION_ALERT = new HashMap<>();
+    private static final Map<UUID, Long> LAST_EXHAUSTION_ALERT = new java.util.concurrent.ConcurrentHashMap<>();
     private static final long EXHAUSTION_COOLDOWN_MS = 6000L; // Don't spam exhaustion effects more than once every 6s
+
+    public static void clearPlayer(UUID uuid) {
+        LAST_EXHAUSTION_ALERT.remove(uuid);
+    }
 
     /**
      * Applies mana capacity progression whenever a spell is cast or channeled.

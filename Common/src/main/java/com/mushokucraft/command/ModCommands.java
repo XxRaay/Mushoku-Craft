@@ -58,20 +58,24 @@ public class ModCommands {
                                                             .executes(ctx -> setMastery(ctx, "stance")))))))
                     // Structure: /mushoku structure <name> [pos]
                     .then(Commands.literal("structure")
-                            .then(Commands.literal("mage_house")
-                                    .executes(ctx -> spawnStructure(ctx, "mage_house", false))
-                                    .then(Commands.argument("pos", BlockPosArgument.blockPos())
-                                            .executes(ctx -> spawnStructure(ctx, "mage_house", true))))
+                            .then(createStructureNode("mage_house"))
+                            .then(createStructureNode("mage_house_plains"))
+                            .then(createStructureNode("mage_house_taiga"))
+                            .then(createStructureNode("mage_house_savanna"))
+                            .then(createStructureNode("mage_house_snowy"))
+                            .then(createStructureNode("mage_house_desert"))
                             .then(Commands.argument("name", StringArgumentType.string())
                                     .executes(ctx -> spawnStructure(ctx, StringArgumentType.getString(ctx, "name"), false))
                                     .then(Commands.argument("pos", BlockPosArgument.blockPos())
                                             .executes(ctx -> spawnStructure(ctx, StringArgumentType.getString(ctx, "name"), true)))))
                     // Structure alias: /mushoku spawn_structure <name> [pos]
                     .then(Commands.literal("spawn_structure")
-                            .then(Commands.literal("mage_house")
-                                    .executes(ctx -> spawnStructure(ctx, "mage_house", false))
-                                    .then(Commands.argument("pos", BlockPosArgument.blockPos())
-                                            .executes(ctx -> spawnStructure(ctx, "mage_house", true))))
+                            .then(createStructureNode("mage_house"))
+                            .then(createStructureNode("mage_house_plains"))
+                            .then(createStructureNode("mage_house_taiga"))
+                            .then(createStructureNode("mage_house_savanna"))
+                            .then(createStructureNode("mage_house_snowy"))
+                            .then(createStructureNode("mage_house_desert"))
                             .then(Commands.argument("name", StringArgumentType.string())
                                     .executes(ctx -> spawnStructure(ctx, StringArgumentType.getString(ctx, "name"), false))
                                     .then(Commands.argument("pos", BlockPosArgument.blockPos())
@@ -91,6 +95,48 @@ public class ModCommands {
                         }
                         return 1;
                     }))
+                    // Dungeons: /mushoku dungeon <enter teleport|spawn_barrier|spawn_ruins|reset_markers|status>
+                    .then(Commands.literal("dungeon")
+                            .then(Commands.literal("enter")
+                                    .then(Commands.literal("teleport")
+                                            .executes(ctx -> {
+                                                ServerPlayer player = ctx.getSource().getPlayerOrException();
+                                                boolean ok = com.mushokucraft.dungeon.DungeonManager.enterNewTeleportLabyrinth(player);
+                                                if (!ok) {
+                                                    ctx.getSource().sendFailure(Component.translatable("message.mushokucraft.dungeon_enter_failed"));
+                                                    return 0;
+                                                }
+                                                ctx.getSource().sendSuccess(() -> Component.translatable("message.mushokucraft.dungeon_entered_teleport"), false);
+                                                return 1;
+                                            })))
+                            .then(Commands.literal("spawn_barrier")
+                                    .executes(ctx -> spawnDungeonStructure(ctx, "barrier", false))
+                                    .then(Commands.argument("pos", BlockPosArgument.blockPos())
+                                            .executes(ctx -> spawnDungeonStructure(ctx, "barrier", true))))
+                            .then(Commands.literal("spawn_ruins")
+                                    .executes(ctx -> spawnDungeonStructure(ctx, "ruins", false))
+                                    .then(Commands.argument("pos", BlockPosArgument.blockPos())
+                                            .executes(ctx -> spawnDungeonStructure(ctx, "ruins", true))))
+                            .then(Commands.literal("reset_markers")
+                                    .executes(ctx -> {
+                                        ServerPlayer player = ctx.getSource().getPlayerOrException();
+                                        int count = com.mushokucraft.dungeon.DungeonManager.resetMarkersNearby(
+                                                player.serverLevel(), player.blockPosition(), 96.0);
+                                        ctx.getSource().sendSuccess(() -> Component.translatable("message.mushokucraft.dungeon_markers_reset", count), false);
+                                        return count;
+                                    }))
+                            .then(Commands.literal("status")
+                                    .executes(ctx -> {
+                                        ServerPlayer player = ctx.getSource().getPlayerOrException();
+                                        boolean protectedPos = com.mushokucraft.dungeon.DungeonProtectionHandler.isProtectedDungeonPos(
+                                                player.serverLevel(), player.blockPosition());
+                                        String dim = player.serverLevel().dimension().location().toString();
+                                        ctx.getSource().sendSuccess(() -> Component.translatable(
+                                                "message.mushokucraft.dungeon_status_info",
+                                                dim,
+                                                protectedPos ? "PROTECTED" : "UNPROTECTED"), false);
+                                        return 1;
+                                    })))
             );
 
             // Standalone shortcut: /spawn_mage_house [pos]
@@ -101,6 +147,13 @@ public class ModCommands {
                             .executes(ctx -> spawnStructure(ctx, "mage_house", true)))
             );
         });
+    }
+
+    private static com.mojang.brigadier.builder.LiteralArgumentBuilder<CommandSourceStack> createStructureNode(String name) {
+        return Commands.literal(name)
+                .executes(ctx -> spawnStructure(ctx, name, false))
+                .then(Commands.argument("pos", BlockPosArgument.blockPos())
+                        .executes(ctx -> spawnStructure(ctx, name, true)));
     }
 
     private static int spawnStructure(CommandContext<CommandSourceStack> ctx, String name, boolean hasPos) {
@@ -116,6 +169,33 @@ public class ModCommands {
             pos = BlockPos.containing(source.getPosition());
         }
         return AdminCommandService.spawnStructure(source, pos, name);
+    }
+
+    private static int spawnDungeonStructure(CommandContext<CommandSourceStack> ctx, String type, boolean hasPos) {
+        CommandSourceStack source = ctx.getSource();
+        BlockPos pos;
+        if (hasPos) {
+            try {
+                pos = BlockPosArgument.getLoadedBlockPos(ctx, "pos");
+            } catch (Exception e) {
+                pos = BlockPos.containing(source.getPosition());
+            }
+        } else {
+            pos = BlockPos.containing(source.getPosition());
+        }
+        net.minecraft.server.level.ServerLevel level = source.getLevel();
+        BlockPos result = "barrier".equals(type)
+                ? com.mushokucraft.dungeon.DungeonManager.spawnBarrierLabyrinthAt(level, pos)
+                : com.mushokucraft.dungeon.DungeonManager.spawnTeleportRuinsAt(level, pos);
+        if (result == null) {
+            source.sendFailure(Component.translatable("message.mushokucraft.dungeon_spawn_failed"));
+            return 0;
+        }
+        String key = "barrier".equals(type)
+                ? "message.mushokucraft.dungeon_spawned_barrier"
+                : "message.mushokucraft.dungeon_spawned_ruins";
+        source.sendSuccess(() -> Component.translatable(key, result.getX(), result.getY(), result.getZ()), false);
+        return 1;
     }
 
     private static int setMana(CommandContext<CommandSourceStack> ctx, String type) throws CommandSyntaxException {

@@ -3,26 +3,16 @@ package com.mushokucraft.client.render.entity;
 import com.mushokucraft.client.render.model.SabertoothWolfModel;
 import com.mushokucraft.entity.monster.SabertoothWolfEntity;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.client.renderer.entity.MobRenderer;
-import net.minecraft.resources.ResourceLocation;
+import software.bernie.geckolib.renderer.GeoEntityRenderer;
 
-public class SabertoothWolfRenderer extends MobRenderer<SabertoothWolfEntity, SabertoothWolfModel<SabertoothWolfEntity>> {
+public class SabertoothWolfRenderer extends GeoEntityRenderer<SabertoothWolfEntity> {
     public SabertoothWolfRenderer(EntityRendererProvider.Context context) {
-        super(context, new SabertoothWolfModel<>(context.bakeLayer(SabertoothWolfModel.LAYER_LOCATION)), 0.5f);
+        super(context, new SabertoothWolfModel<>());
+        this.shadowRadius = 0.5f;
     }
 
     @Override
-    public ResourceLocation getTextureLocation(SabertoothWolfEntity entity) {
-        return ResourceLocation.fromNamespaceAndPath("mushokucraft", "textures/entity/sabertooth_wolf.png");
-    }
-
-    @Override
-    protected float getFlipDegrees(SabertoothWolfEntity entity) {
+    protected float getDeathMaxRotation(SabertoothWolfEntity animatable) {
         return 0.0F; // Prevent vanilla 90-degree death flip
     }
 }
-
-
-
-
-

@@ -1,6 +1,8 @@
 package com.mushokucraft.item;
 
 import com.mushokucraft.block.entity.MagicCircleBlockEntity;
+import com.mushokucraft.config.MushokuConfig;
+import com.mushokucraft.dungeon.DungeonProtectionHandler;
 import com.mushokucraft.init.ModBlocks;
 import com.mushokucraft.init.ModItems;
 import com.mushokucraft.magic.circle.MagicCirclePattern;
@@ -213,6 +215,12 @@ public class InscribedManuscriptItem extends Item {
             BlockPos centerPos = clickedPos.offset(-part.getDx(), 0, -part.getDz());
 
             if (level.getBlockEntity(centerPos) instanceof MagicCircleBlockEntity targetBE) {
+                if (targetBE.isDungeonProtected() && (player == null || !player.isCreative())) {
+                    if (!level.isClientSide() && player != null) {
+                        player.displayClientMessage(Component.translatable("message.mushokucraft.dungeon_circle_immutable"), true);
+                    }
+                    return InteractionResult.sidedSuccess(level.isClientSide());
+                }
                 ResourceLocation targetType = targetBE.getCircleTypeId();
 
                 // A: Place captured mob into Summoning Circle
@@ -401,6 +409,20 @@ public class InscribedManuscriptItem extends Item {
 
         BlockPos placePos = clickedPos.above();
         int size = getSize(stack);
+
+        if (MushokuConfig.DUNGEON_PROTECT_STRUCTURES.get() && (player == null || !player.isCreative())) {
+            int radius = size == 3 ? 1 : 0;
+            for (int dx = -radius; dx <= radius; dx++) {
+                for (int dz = -radius; dz <= radius; dz++) {
+                    if (DungeonProtectionHandler.isProtectedDungeonPos(level, placePos.offset(dx, 0, dz))) {
+                        if (!level.isClientSide() && player != null) {
+                            player.displayClientMessage(Component.translatable("message.mushokucraft.dungeon_no_magic_circle"), true);
+                        }
+                        return InteractionResult.FAIL;
+                    }
+                }
+            }
+        }
 
         if (size == 3) {
             for (int dx = -1; dx <= 1; dx++) {

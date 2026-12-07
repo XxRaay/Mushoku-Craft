@@ -3,15 +3,19 @@ package com.mushokucraft.client.network;
 import com.mushokucraft.magic.circle.ClientMagicCircleState;
 import com.mushokucraft.network.CastEndedPacket;
 import com.mushokucraft.network.CastStartedPacket;
+import com.mushokucraft.network.DiscoverPlantPacket;
 import com.mushokucraft.network.LearnSpellResultPacket;
 import com.mushokucraft.network.LearnSpellSyncPacket;
 import com.mushokucraft.network.MasteryGainedPacket;
 import com.mushokucraft.network.QteTriggerPacket;
+import com.mushokucraft.network.StartBrewingPacket;
 import com.mushokucraft.network.SyncAirCushionPacket;
+import com.mushokucraft.network.SyncCauldronStatePacket;
 import com.mushokucraft.network.SyncFullMasteryPacket;
 import com.mushokucraft.network.SyncMagicCirclesPacket;
 import com.mushokucraft.network.SyncManaPacket;
 import com.mushokucraft.network.SyncToukiPacket;
+import com.mushokucraft.network.SyncWaterGodDomePacket;
 import dev.architectury.networking.NetworkManager;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -56,6 +60,21 @@ public class ClientNetworking {
         });
         NetworkManager.registerReceiver(NetworkManager.Side.S2C, CastEndedPacket.TYPE, CastEndedPacket.STREAM_CODEC, (packet, context) -> {
             context.queue(() -> ClientPayloadHandler.handleCastEnded(packet));
+        });
+        NetworkManager.registerReceiver(NetworkManager.Side.S2C, DiscoverPlantPacket.TYPE, DiscoverPlantPacket.STREAM_CODEC, (packet, context) -> {
+            context.queue(() -> ClientPayloadHandler.handleDiscoverPlant(packet));
+        });
+        NetworkManager.registerReceiver(NetworkManager.Side.S2C, SyncCauldronStatePacket.TYPE, SyncCauldronStatePacket.STREAM_CODEC, (packet, context) -> {
+            context.queue(() -> ClientPayloadHandler.handleSyncCauldronState(packet));
+        });
+        NetworkManager.registerReceiver(NetworkManager.Side.S2C, StartBrewingPacket.TYPE, StartBrewingPacket.STREAM_CODEC, (packet, context) -> {
+            context.queue(() -> ClientPayloadHandler.handleStartBrewing(packet));
+        });
+        NetworkManager.registerReceiver(NetworkManager.Side.S2C, SyncWaterGodDomePacket.TYPE, SyncWaterGodDomePacket.STREAM_CODEC, (packet, context) -> {
+            context.queue(() -> ClientPayloadHandler.handleSyncWaterGodDome(packet));
+        });
+        NetworkManager.registerReceiver(NetworkManager.Side.S2C, com.mushokucraft.network.SyncRemoteCastPacket.TYPE, com.mushokucraft.network.SyncRemoteCastPacket.STREAM_CODEC, (packet, context) -> {
+            context.queue(() -> ClientPayloadHandler.handleSyncRemoteCast(packet));
         });
     }
 }

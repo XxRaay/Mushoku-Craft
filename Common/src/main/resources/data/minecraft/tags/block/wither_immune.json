@@ -1,0 +1,19 @@
+{
+  "replace": false,
+  "values": [
+    "mushokucraft:teleport_labyrinth_stone",
+    "mushokucraft:teleport_labyrinth_bricks",
+    "mushokucraft:teleport_labyrinth_pillar",
+    "mushokucraft:teleport_labyrinth_runic_lamp",
+    "mushokucraft:teleport_labyrinth_floor_tile",
+    "mushokucraft:barrier_labyrinth_stone",
+    "mushokucraft:barrier_labyrinth_bricks",
+    "mushokucraft:barrier_labyrinth_mossy_bricks",
+    "mushokucraft:barrier_labyrinth_pillar",
+    "mushokucraft:barrier_labyrinth_runic_lamp",
+    "mushokucraft:dungeon_spawn_marker",
+    "mushokucraft:dungeon_barrier_gate",
+    "mushokucraft:dungeon_seal_pedestal",
+    "mushokucraft:dungeon_floor_portal"
+  ]
+}

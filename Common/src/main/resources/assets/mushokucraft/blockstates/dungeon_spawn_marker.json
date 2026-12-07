@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "mushokucraft:block/dungeon_spawn_marker"
+    }
+  }
+}

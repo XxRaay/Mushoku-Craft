@@ -61,6 +61,7 @@ public class ParryHandler {
             }
             LivingEntity livingEntity = entity;
             if (livingEntity instanceof Player && (mastery = PlayerMasteryProvider.get((Player)livingEntity)) != null && mastery.getActiveStance() == SwordStyle.WATER_GOD && mastery.parryTicks > 0) {
+                mastery.parryTicks = 0; // Consume parry window so counterattack cannot recurse
                 Entity srcEntity;
                 ((Player)livingEntity).level().playSound(null, ((Player)livingEntity).getX(), ((Player)livingEntity).getY(), ((Player)livingEntity).getZ(), SoundEvents.ANVIL_PLACE, SoundSource.PLAYERS, 1.0f, 1.5f);
                 if ((Player)livingEntity instanceof ServerPlayer) {

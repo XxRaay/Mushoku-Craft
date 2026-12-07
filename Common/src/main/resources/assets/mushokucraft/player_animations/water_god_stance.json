@@ -1,0 +1,52 @@
+{
+	"format_version": "1.8.0",
+	"animations": {
+		"water_god_stance": {
+			"loop": true,
+			"bones": {
+				"head": {
+					"rotation": {
+						"vector": [12.0, 0.0, 0.0]
+					}
+				},
+				"body": {
+					"rotation": {
+						"vector": [5.0, 0.0, 0.0]
+					}
+				},
+				"rightArm": {
+					"rotation": {
+						"vector": [-38.0, -20.0, -14.0]
+					},
+					"position": {
+						"vector": [-1.0, -0.5, 0.8]
+					}
+				},
+				"leftArm": {
+					"rotation": {
+						"vector": [-44.0, 24.0, 18.0]
+					},
+					"position": {
+						"vector": [1.0, -0.5, 0.8]
+					}
+				},
+				"rightLeg": {
+					"rotation": {
+						"vector": [0.0, 8.0, 2.0]
+					},
+					"position": {
+						"vector": [0.0, 0.0, 0.3]
+					}
+				},
+				"leftLeg": {
+					"rotation": {
+						"vector": [0.0, -8.0, -2.0]
+					},
+					"position": {
+						"vector": [0.0, 0.0, -0.3]
+					}
+				}
+			}
+		}
+	}
+}

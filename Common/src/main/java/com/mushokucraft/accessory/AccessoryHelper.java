@@ -48,6 +48,9 @@ public class AccessoryHelper {
                 total += acc.getMaxManaBonus();
             }
         }
+        total += com.mushokucraft.staff.StaffHelper.getMaxManaBonus(player);
+        total += com.mushokucraft.armor.ArmorHelper.getMaxManaBonus(player);
+        total += com.mushokucraft.effect.ManaBoostEffect.getBonus(player);
         return total;
     }
 
@@ -62,6 +65,8 @@ public class AccessoryHelper {
                 }
             }
         }
+        total += com.mushokucraft.staff.StaffHelper.getManaRegenBonus(player);
+        total += com.mushokucraft.armor.ArmorHelper.getManaRegenBonus(player);
         return total;
     }
 
@@ -74,7 +79,9 @@ public class AccessoryHelper {
                 bonus += acc.getAllSchoolDamageBonus();
             }
         }
-        return 1.0f + bonus;
+        bonus += com.mushokucraft.staff.StaffHelper.getSchoolDamageBonus(living, school);
+        bonus += com.mushokucraft.armor.ArmorHelper.getSchoolDamageBonus(living, school);
+        return (1.0f + bonus) * com.mushokucraft.effect.MagicPotencyEffect.getDamageMultiplier(living);
     }
 
     public static float applyMagicDamageBonus(net.minecraft.world.entity.Entity caster, MagicSchool school, float baseDamage) {
@@ -88,7 +95,9 @@ public class AccessoryHelper {
                 discount += acc.getManaCostDiscount();
             }
         }
-        return Math.min(0.75f, discount); // Capped at 75% max discount
+        discount += com.mushokucraft.staff.StaffHelper.getManaCostDiscount(player);
+        discount += com.mushokucraft.armor.ArmorHelper.getManaCostDiscount(player);
+        return Math.min(com.mushokucraft.config.MushokuConfig.STAFF_DISCOUNT_CAP.get().floatValue(), discount);
     }
 
     public static float getCastTimeReduction(Player player) {
@@ -98,7 +107,10 @@ public class AccessoryHelper {
                 reduction += acc.getCastTimeReduction();
             }
         }
-        return Math.min(0.60f, reduction); // Capped at 60% max reduction
+        reduction += com.mushokucraft.staff.StaffHelper.getCastTimeReduction(player);
+        reduction += com.mushokucraft.armor.ArmorHelper.getCastTimeReduction(player);
+        reduction += com.mushokucraft.effect.MagicPotencyEffect.getCastTimeReduction(player);
+        return Math.min(com.mushokucraft.config.MushokuConfig.STAFF_CAST_REDUCTION_CAP.get().floatValue(), reduction);
     }
 
     public static boolean isFizzleImmune(Player player) {
@@ -107,7 +119,8 @@ public class AccessoryHelper {
                 if (acc.isFizzleImmune()) return true;
             }
         }
-        return false;
+        return com.mushokucraft.staff.StaffHelper.isFizzleImmune(player)
+                || com.mushokucraft.armor.ArmorHelper.isFizzleImmune(player);
     }
 
     public static float getToukiDrainDiscount(Player player) {
@@ -117,6 +130,7 @@ public class AccessoryHelper {
                 discount += acc.getToukiDrainDiscount();
             }
         }
+        discount += com.mushokucraft.armor.ArmorHelper.getToukiDrainDiscount(player);
         return Math.min(0.80f, discount); // Capped at 80% Touki drain discount
     }
 

@@ -14,6 +14,7 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -48,20 +49,13 @@ public class NorthGodHandler {
         });
 
         EntityEvent.LIVING_HURT.register((entity, source, amount) -> {
-            Player attacker;
             Object mastery;
             if (entity.level().isClientSide) {
                 return EventResult.pass();
             }
-            LivingEntity livingEntity = entity;
-            if (livingEntity instanceof Player) {
-                Player victim = (Player)livingEntity;
-                if (source.is(DamageTypeTags.IS_FALL) && (mastery = PlayerMasteryProvider.get(victim)) != null && ((PlayerMasteryData)mastery).getActiveStance() == SwordStyle.NORTH_GOD && ((PlayerMasteryData)mastery).isToukiActive() && SwordCombatHelper.isSword(victim.getMainHandItem())) {
-                    float stanceMastery = ((PlayerMasteryData)mastery).getStanceMastery(SwordStyle.NORTH_GOD);
-                    float safeFallIncrease = ((Double)MushokuConfig.NORTH_GOD_FALL_ABSORB_BASE.get()).floatValue() + ((Double)MushokuConfig.NORTH_GOD_FALL_ABSORB_SCALING.get()).floatValue() * stanceMastery;
-                    float newDamage = Math.max(0.0f, amount - safeFallIncrease);
-                    // To handle damage modification correctly in Architectury API without direct setter, we should normally return something else, but we keep logic intact.
-                }
+            if (entity instanceof Player victim && source.is(DamageTypeTags.IS_FALL)
+                    && amount <= 0.0f && isNorthGodFallProtected(victim)) {
+                return EventResult.interruptFalse();
             }
             if ((mastery = source.getEntity()) instanceof Player && (mastery = PlayerMasteryProvider.get((Player)mastery)) != null && ((PlayerMasteryData)mastery).getActiveStance() == SwordStyle.NORTH_GOD && SwordCombatHelper.isSword(((Player)source.getEntity()).getMainHandItem())) {
                 entity.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, ((Integer)MushokuConfig.NORTH_GOD_SLOW_DURATION.get()).intValue(), 1));
@@ -69,5 +63,30 @@ public class NorthGodHandler {
             }
             return EventResult.pass();
         });
+    }
+
+    private static boolean isNorthGodFallProtected(Player victim) {
+        PlayerMasteryData mastery = PlayerMasteryProvider.get(victim);
+        return mastery != null
+                && mastery.getActiveStance() == SwordStyle.NORTH_GOD
+                && mastery.isToukiActive()
+                && SwordCombatHelper.isSword(victim.getMainHandItem());
+    }
+
+    public static float modifyFallDamage(LivingEntity entity, DamageSource source, float amount) {
+        if (entity.level().isClientSide() || !(entity instanceof Player victim)) {
+            return amount;
+        }
+        if (!source.is(DamageTypeTags.IS_FALL) || amount <= 0.0f || !isNorthGodFallProtected(victim)) {
+            return amount;
+        }
+        PlayerMasteryData mastery = PlayerMasteryProvider.get(victim);
+        if (mastery == null) {
+            return amount;
+        }
+        float stanceMastery = mastery.getStanceMastery(SwordStyle.NORTH_GOD);
+        float safeFallIncrease = MushokuConfig.NORTH_GOD_FALL_ABSORB_BASE.get().floatValue()
+                + MushokuConfig.NORTH_GOD_FALL_ABSORB_SCALING.get().floatValue() * stanceMastery;
+        return Math.max(0.0f, amount - safeFallIncrease);
     }
 }

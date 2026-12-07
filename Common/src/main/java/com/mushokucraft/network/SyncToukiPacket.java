@@ -18,10 +18,6 @@ public record SyncToukiPacket(int entityId, boolean isActive) implements CustomP
     public CustomPacketPayload.Type<? extends CustomPacketPayload> type() {
         return TYPE;
     }
-
-    public void handle(net.minecraft.world.entity.player.Player player) {
-        com.mushokucraft.client.network.ClientPayloadHandler.handleSyncTouki(this);
-    }
 }
 
 

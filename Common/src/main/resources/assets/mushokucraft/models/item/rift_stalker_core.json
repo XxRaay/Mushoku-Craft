@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "mushokucraft:item/rift_stalker_core"
+  }
+}

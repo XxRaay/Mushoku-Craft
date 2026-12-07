@@ -22,7 +22,7 @@ public class HumanoidArmorLayerMixin<T extends LivingEntity, M extends HumanoidM
     private void mushokucraft$renderCamouflagedArmor(PoseStack poseStack, MultiBufferSource buffer, int packedLight, A model, int color, ResourceLocation texture, CallbackInfo ci) {
         if (ClientSandstormTracker.isCurrentEntityCamouflaged()) {
             VertexConsumer vertexConsumer = buffer.getBuffer(RenderType.entityTranslucent(texture));
-            model.renderToBuffer(poseStack, vertexConsumer, packedLight, OverlayTexture.NO_OVERLAY, ClientSandstormTracker.SAND_CAMOUFLAGE_COLOR);
+            model.renderToBuffer(poseStack, vertexConsumer, packedLight, OverlayTexture.NO_OVERLAY, ClientSandstormTracker.getCurrentColor());
             ci.cancel();
         }
     }

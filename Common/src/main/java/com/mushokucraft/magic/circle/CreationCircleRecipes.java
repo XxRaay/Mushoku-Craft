@@ -35,20 +35,6 @@ public class CreationCircleRecipes {
                 1,
                 Component.translatable("item.mushokucraft.eye_of_laplace")
         ));
-        // Alternate (4 Diamonds)
-        register(new CreationCircleRecipe(
-                ResourceLocation.fromNamespaceAndPath("mushokucraft", "eye_of_laplace_diamonds"),
-                () -> new ItemStack(ModItems.EYE_OF_LAPLACE.get()),
-                Map.of(
-                        ModItems.LARGE_MANA_CRYSTAL.get(), 1,
-                        Items.NETHER_STAR, 1,
-                        Items.ENDER_EYE, 1,
-                        Items.DIAMOND, 4
-                ),
-                3000.0f,
-                1,
-                Component.translatable("item.mushokucraft.eye_of_laplace")
-        ));
 
         // --- 2. Archmage's Heart (Unique Mythic Artifact) ---
         // Primary (Netherite Ingot)
@@ -90,20 +76,6 @@ public class CreationCircleRecipes {
                         Items.NETHERITE_INGOT, 1,
                         ModItems.SABERTOOTH_LEATHER.get(), 2,
                         Items.IRON_BLOCK, 1
-                ),
-                2500.0f,
-                1,
-                Component.translatable("item.mushokucraft.sword_god_belt")
-        ));
-        // Alternate (4 Iron Ingots)
-        register(new CreationCircleRecipe(
-                ResourceLocation.fromNamespaceAndPath("mushokucraft", "sword_god_belt_ingots"),
-                () -> new ItemStack(ModItems.SWORD_GOD_BELT.get()),
-                Map.of(
-                        ModItems.LARGE_MANA_CRYSTAL.get(), 1,
-                        Items.NETHERITE_INGOT, 1,
-                        ModItems.SABERTOOTH_LEATHER.get(), 2,
-                        Items.IRON_INGOT, 4
                 ),
                 2500.0f,
                 1,
@@ -199,20 +171,6 @@ public class CreationCircleRecipes {
                 1,
                 Component.translatable("item.mushokucraft.chronos_pocket_watch")
         ));
-        // Alternate (4 Gold Ingots)
-        register(new CreationCircleRecipe(
-                ResourceLocation.fromNamespaceAndPath("mushokucraft", "chronos_pocket_watch_ingots"),
-                () -> new ItemStack(ModItems.CHRONOS_POCKET_WATCH.get()),
-                Map.of(
-                        ModItems.LARGE_MANA_CRYSTAL.get(), 1,
-                        Items.CLOCK, 1,
-                        Items.GOLD_INGOT, 4,
-                        Items.PHANTOM_MEMBRANE, 1
-                ),
-                2200.0f,
-                1,
-                Component.translatable("item.mushokucraft.chronos_pocket_watch")
-        ));
 
         // --- 8. Celestial Mana Core (Unique Mythic Artifact) ---
         register(new CreationCircleRecipe(
@@ -227,6 +185,129 @@ public class CreationCircleRecipes {
                 4500.0f,
                 1,
                 Component.translatable("item.mushokucraft.celestial_mana_core")
+        ));
+
+        // --- 9. Ancient Barrier Grimoire (Rare reconstruction of lost Barrier Magic) ---
+        register(new CreationCircleRecipe(
+                ResourceLocation.fromNamespaceAndPath("mushokucraft", "ancient_barrier_grimoire"),
+                () -> new ItemStack(ModItems.ANCIENT_BARRIER_GRIMOIRE.get()),
+                Map.of(
+                        Items.BOOK, 1,
+                        ModItems.LARGE_MANA_CRYSTAL.get(), 2,
+                        Items.SHIELD, 1,
+                        Items.AMETHYST_BLOCK, 1,
+                        Items.GOLD_BLOCK, 1
+                ),
+                2200.0f,
+                1,
+                Component.translatable("item.mushokucraft.ancient_barrier_grimoire")
+        ));
+
+        // --- 10. Elemental & Healing Magic Books ---
+        register(new CreationCircleRecipe(
+                ResourceLocation.fromNamespaceAndPath("mushokucraft", "water_magic_book"),
+                () -> new ItemStack(ModItems.WATER_MAGIC_BOOK.get()),
+                Map.of(
+                        Items.BOOK, 1,
+                        ModItems.LARGE_MANA_CRYSTAL.get(), 2,
+                        Items.GOLD_BLOCK, 1,
+                        Items.PRISMARINE_CRYSTALS, 4,
+                        Items.DIAMOND, 2
+                ),
+                2500.0f,
+                1,
+                Component.translatable("item.mushokucraft.water_magic_book")
+        ));
+
+        register(new CreationCircleRecipe(
+                ResourceLocation.fromNamespaceAndPath("mushokucraft", "fire_magic_book"),
+                () -> new ItemStack(ModItems.FIRE_MAGIC_BOOK.get()),
+                Map.of(
+                        Items.BOOK, 1,
+                        ModItems.LARGE_MANA_CRYSTAL.get(), 2,
+                        Items.GOLD_BLOCK, 1,
+                        Items.BLAZE_ROD, 4,
+                        Items.DIAMOND, 2
+                ),
+                2500.0f,
+                1,
+                Component.translatable("item.mushokucraft.fire_magic_book")
+        ));
+
+        register(new CreationCircleRecipe(
+                ResourceLocation.fromNamespaceAndPath("mushokucraft", "earth_magic_book"),
+                () -> new ItemStack(ModItems.EARTH_MAGIC_BOOK.get()),
+                Map.of(
+                        Items.BOOK, 1,
+                        ModItems.LARGE_MANA_CRYSTAL.get(), 2,
+                        Items.GOLD_BLOCK, 1,
+                        Items.OBSIDIAN, 4,
+                        Items.DIAMOND, 2
+                ),
+                2500.0f,
+                1,
+                Component.translatable("item.mushokucraft.earth_magic_book")
+        ));
+
+        register(new CreationCircleRecipe(
+                ResourceLocation.fromNamespaceAndPath("mushokucraft", "wind_magic_book"),
+                () -> new ItemStack(ModItems.WIND_MAGIC_BOOK.get()),
+                Map.of(
+                        Items.BOOK, 1,
+                        ModItems.LARGE_MANA_CRYSTAL.get(), 2,
+                        Items.GOLD_BLOCK, 1,
+                        Items.PHANTOM_MEMBRANE, 2,
+                        Items.DIAMOND, 2
+                ),
+                2500.0f,
+                1,
+                Component.translatable("item.mushokucraft.wind_magic_book")
+        ));
+
+        register(new CreationCircleRecipe(
+                ResourceLocation.fromNamespaceAndPath("mushokucraft", "healing_magic_book"),
+                () -> new ItemStack(ModItems.HEALING_MAGIC_BOOK.get()),
+                Map.of(
+                        Items.BOOK, 1,
+                        ModItems.LARGE_MANA_CRYSTAL.get(), 2,
+                        Items.GOLD_BLOCK, 1,
+                        Items.GOLDEN_APPLE, 2,
+                        Items.DIAMOND, 2
+                ),
+                2500.0f,
+                1,
+                Component.translatable("item.mushokucraft.healing_magic_book")
+        ));
+
+        // --- 11. Mythic Staffs (Endgame Rituals uniting Boss Trophies & Mythic Artifacts) ---
+        register(new CreationCircleRecipe(
+                ResourceLocation.fromNamespaceAndPath("mushokucraft", "laplace_staff"),
+                () -> new ItemStack(ModItems.LAPLACE_STAFF.get()),
+                Map.of(
+                        ModItems.EYE_OF_LAPLACE.get(), 1,
+                        ModItems.MANATITE_SCALE.get(), 8,
+                        ModItems.RED_DRAGON_CORE.get(), 1,
+                        ModItems.LARGE_MANA_CRYSTAL.get(), 4,
+                        Items.NETHERITE_INGOT, 2
+                ),
+                8000.0f,
+                1,
+                Component.translatable("item.mushokucraft.laplace_staff")
+        ));
+
+        register(new CreationCircleRecipe(
+                ResourceLocation.fromNamespaceAndPath("mushokucraft", "celestial_archmage_staff"),
+                () -> new ItemStack(ModItems.CELESTIAL_ARCHMAGE_STAFF.get()),
+                Map.of(
+                        ModItems.CELESTIAL_MANA_CORE.get(), 1,
+                        ModItems.ARCHMAGE_HEART.get(), 1,
+                        ModItems.KEKKAI_CRYSTAL_SHARD.get(), 8,
+                        ModItems.LARGE_MANA_CRYSTAL.get(), 4,
+                        Items.NETHER_STAR, 1
+                ),
+                10000.0f,
+                1,
+                Component.translatable("item.mushokucraft.celestial_archmage_staff")
         ));
     }
 

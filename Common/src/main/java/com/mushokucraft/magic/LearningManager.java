@@ -38,6 +38,11 @@ public class LearningManager {
             UUID uuid;
             ActiveLearning cast;
             if (player2 instanceof ServerPlayer && (cast = learningTasks.get(uuid = (player = (ServerPlayer)player2).getUUID())) != null) {
+                if (player.isRemoved() || !player.isAlive()) {
+                    learningTasks.remove(uuid);
+                    com.mushokucraft.network.SyncRemoteCastPacket.broadcastAround(player, cast.spellId, 0, false);
+                    return;
+                }
                 boolean immune = com.mushokucraft.accessory.AccessoryHelper.isFizzleImmune(player);
                 if (immune) {
                     cast.forceFizzle = false;
@@ -57,9 +62,14 @@ public class LearningManager {
                     PlayerMasteryData mastery = (PlayerMasteryData)PlayerMasteryProvider.get(player);
                     float schoolMastery = mastery.getSchoolMastery(spell.getSchool());
                     float speedModifier = MasteryCalculator.calculateQteSpeedModifier(schoolMastery, spell.getRank().getTier());
+                    if (spell.getSchool() == MagicSchool.BARRIER) {
+                        speedModifier *= MushokuConfig.BARRIER_LEARNING_QTE_SPEED_MULT.get().floatValue();
+                    }
                     float targetSizeModifier = MasteryCalculator.calculateQteTargetSize(spell.getRank().getTier());
                     float perfectMultiplier = 0.4f * MasteryCalculator.calculateQteSizeModifier(schoolMastery);
-                    NetworkManager.sendToPlayer((ServerPlayer)player, (CustomPacketPayload)new QteTriggerPacket(randomKey, speedModifier, targetSizeModifier, perfectMultiplier));
+                    int qteMode = spell.getRank().getTier() >= SpellRank.KING.getTier() ? 1 : 0;
+                    float dbdZoneStart = qteMode == 1 ? (float) (0.75 + Math.random() * 3.6) : 0.0f;
+                    NetworkManager.sendToPlayer((ServerPlayer)player, (CustomPacketPayload)new QteTriggerPacket(randomKey, speedModifier, targetSizeModifier, perfectMultiplier, qteMode, dbdZoneStart));
                     return;
                 }
                 --cast.remainingTicks;
@@ -74,9 +84,16 @@ public class LearningManager {
                     finalSuccess = cast.success && (immune || !cast.forceFizzle);
                     if (finalSuccess) {
                         PlayerMasteryData mastery = (PlayerMasteryData)PlayerMasteryProvider.get(player);
-                        float masteryGain = cast.spellId.getPath().equals("air_cushion") ? 0.01f : ((Double)MushokuConfig.LEARNING_MASTERY_GAIN.get()).floatValue();
+                        float masteryGain = cast.spellId.getPath().equals("air_cushion")
+                                ? 0.01f
+                                : (spell.getSchool() == MagicSchool.BARRIER
+                                        ? MushokuConfig.BARRIER_LEARNING_MASTERY_GAIN.get().floatValue()
+                                        : MushokuConfig.LEARNING_MASTERY_GAIN.get().floatValue());
                         mastery.addSpellMastery(cast.spellId, masteryGain);
                         com.mushokucraft.event.ModGameEvents.syncMastery(player, mastery);
+                        if (spell.getRank() == SpellRank.KING && !player.isCreative()) {
+                            consumeKingScroll(player, cast.spellId);
+                        }
                         if (spell.getProjectileFactory() != null) {
                             Projectile projectile = spell.getProjectileFactory().create(player.level(), player);
                             Vec3 look = player.getLookAngle();
@@ -85,13 +102,38 @@ public class LearningManager {
                         }
                     }
                     NetworkManager.sendToPlayer((ServerPlayer)player, (CustomPacketPayload)new LearnSpellResultPacket(finalSuccess, cast.spellId));
+                    com.mushokucraft.network.SyncRemoteCastPacket.broadcastAround(player, cast.spellId, 0, false);
                 }
             }
         });
 
         PlayerEvent.PLAYER_QUIT.register((player) -> {
-            learningTasks.remove(player.getUUID());
+            ActiveLearning task = learningTasks.remove(player.getUUID());
+            if (task != null && player instanceof ServerPlayer sp) {
+                com.mushokucraft.network.SyncRemoteCastPacket.broadcastAround(sp, task.spellId, 0, false);
+            }
         });
+    }
+
+    public static boolean hasActiveLearning(UUID uuid) {
+        return learningTasks.containsKey(uuid);
+    }
+
+    private static void consumeKingScroll(ServerPlayer player, ResourceLocation spellId) {
+        for (net.minecraft.world.InteractionHand hand : net.minecraft.world.InteractionHand.values()) {
+            net.minecraft.world.item.ItemStack stack = player.getItemInHand(hand);
+            if (stack.getItem() instanceof com.mushokucraft.item.KingSpellScrollItem scroll && scroll.getSpellId().equals(spellId)) {
+                stack.shrink(1);
+                return;
+            }
+        }
+        for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
+            net.minecraft.world.item.ItemStack stack = player.getInventory().getItem(i);
+            if (stack.getItem() instanceof com.mushokucraft.item.KingSpellScrollItem scroll && scroll.getSpellId().equals(spellId)) {
+                stack.shrink(1);
+                return;
+            }
+        }
     }
 
     public static void cancelLearning(ServerPlayer player) {
@@ -99,6 +141,7 @@ public class LearningManager {
         if (task != null) {
             player.removeEffect(MobEffects.MOVEMENT_SLOWDOWN);
             NetworkManager.sendToPlayer((ServerPlayer)player, (CustomPacketPayload)new LearnSpellResultPacket(false, task.spellId));
+            com.mushokucraft.network.SyncRemoteCastPacket.broadcastAround(player, task.spellId, 0, false);
         }
     }
 
@@ -124,7 +167,11 @@ public class LearningManager {
                     Spell spell = ModSpells.SPELLS.get(cast.spellId);
                     if (!cast.spellId.getPath().equals("air_cushion")) {
                         float tierPenalty = MasteryCalculator.calculateTierPenalty(spell, mastery);
-                        double successChance = Math.max(0.0, MushokuConfig.LEARNING_SUCCESS_BASE_CHANCE.get() - tierPenalty);
+                        double baseChance = MushokuConfig.LEARNING_SUCCESS_BASE_CHANCE.get();
+                        if (spell.getSchool() == MagicSchool.BARRIER) {
+                            baseChance *= MushokuConfig.BARRIER_LEARNING_CHANCE_MULT.get();
+                        }
+                        double successChance = Math.max(0.0, baseChance - tierPenalty);
                         LearningManager.scheduleNextFizzle(cast, successChance);
                     }
                 }
@@ -166,6 +213,9 @@ public class LearningManager {
     }
 
     public static void startLearning(ServerPlayer player, ResourceLocation spellId) {
+        if (learningTasks.containsKey(player.getUUID())) {
+            return;
+        }
         int castDurationTicks;
         Spell spell = ModSpells.SPELLS.get(spellId);
         if (spell == null) {
@@ -174,7 +224,7 @@ public class LearningManager {
         PlayerMasteryData mastery = (PlayerMasteryData)PlayerMasteryProvider.get(player);
         float cost = spell.getEffectiveManaCost(mastery);
         if (!mastery.consumeMana(cost)) {
-            player.displayClientMessage((Component)Component.literal((String)"\u00a7cNot enough mana!"), true);
+            player.displayClientMessage(Component.translatable("message.mushokucraft.not_enough_mana"), true);
             return;
         }
         ManaProgressionManager.applySpellManaGrowth(player, mastery, cost, spell);
@@ -191,19 +241,33 @@ public class LearningManager {
             castTask.qteTriggerTicks.clear();
         } else {
             if (spellId.getPath().equals("air_cushion")) {
-                qteTicks.add(16);
-                qteTicks.add(32);
-                qteTicks.add(48);
-                qteTicks.add(64);
-                castTask.fizzleTick = 64;
+                qteTicks.add(Math.max(4, (int) (activeTicks * 0.22f)));
+                qteTicks.add(Math.max(8, (int) (activeTicks * 0.45f)));
+                qteTicks.add(Math.max(12, (int) (activeTicks * 0.68f)));
+                qteTicks.add(Math.max(16, (int) (activeTicks * 0.90f)));
+                Collections.sort(qteTicks);
+                castTask.fizzleTick = activeTicks - qteTicks.get(qteTicks.size() - 1);
+            } else if (spell.getRank().getTier() >= SpellRank.KING.getTier()) {
+                // King-tier learning ALWAYS requires multiple Dual-QTE checks
+                qteTicks.add(Math.max(10, (int) (activeTicks * 0.14f)));
+                qteTicks.add(Math.max(20, (int) (activeTicks * 0.34f)));
+                qteTicks.add(Math.max(30, (int) (activeTicks * 0.56f)));
+                qteTicks.add(Math.max(40, (int) (activeTicks * 0.78f)));
+                Collections.sort(qteTicks);
+                castTask.fizzleTick = activeTicks - qteTicks.get(qteTicks.size() - 1);
             } else {
                 float tierPenalty = MasteryCalculator.calculateTierPenalty(spell, mastery);
-                double successChance = Math.max(0.0, MushokuConfig.LEARNING_SUCCESS_BASE_CHANCE.get() - tierPenalty);
+                double baseChance = MushokuConfig.LEARNING_SUCCESS_BASE_CHANCE.get();
+                if (spell.getSchool() == MagicSchool.BARRIER) {
+                    baseChance *= MushokuConfig.BARRIER_LEARNING_CHANCE_MULT.get();
+                }
+                double successChance = Math.max(0.0, baseChance - tierPenalty);
                 LearningManager.scheduleNextFizzle(castTask, successChance);
             }
         }
         player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, activeTicks + 10, 1, false, false, true));
         NetworkManager.sendToPlayer((ServerPlayer)player, (CustomPacketPayload)new LearnSpellSyncPacket(spellId, activeTicks, immune ? -1 : castTask.fizzleTick));
+        com.mushokucraft.network.SyncRemoteCastPacket.broadcastAround(player, spellId, activeTicks, true);
     }
 
     private static class ActiveLearning {

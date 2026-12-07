@@ -17,7 +17,7 @@ public class QteInputHandler {
             if (mc.screen != null || mc.player == null || mc.player.isDeadOrDying()) {
                 return EventResult.pass();
             }
-            if (ClientCastState.isQteActive && action == 1 && (key = keyCode) >= 65 && key <= 90) {
+            if (ClientCastState.isQteActive && !ClientCastState.qteKeyboardDone && action == 1 && (key = keyCode) >= 65 && key <= 90) {
                 for (KeyMapping keyMapping : mc.options.keyMappings) {
                     if (!keyMapping.matches(key, scanCode)) continue;
                     while (keyMapping.consumeClick()) {
@@ -32,12 +32,31 @@ public class QteInputHandler {
                     if (scale <= targetSize) {
                         result = scale <= ClientCastState.qtePerfectMultiplier * targetSize ? 2 : 1;
                     }
-                    ClientCastState.endQte(result > 0);
-                    NetworkManager.sendToServer(new QteResultPacket(result, ClientCastState.isLearningCast));
+                    ClientCastState.completeQtePart(false, result);
                 } else {
-                    ClientCastState.endQte(false);
-                    NetworkManager.sendToServer(new QteResultPacket(0, ClientCastState.isLearningCast));
+                    ClientCastState.completeQtePart(false, 0);
                 }
+            }
+            return EventResult.pass();
+        });
+
+        ClientRawInputEvent.MOUSE_CLICKED_PRE.register((client, button, action, modifiers) -> {
+            Minecraft mc = Minecraft.getInstance();
+            if (mc.screen != null || mc.player == null || mc.player.isDeadOrDying()) {
+                return EventResult.pass();
+            }
+            if (ClientCastState.isQteActive && ClientCastState.qteMode == 1 && !ClientCastState.qteMouseDone && button == 0 && action == 1) {
+                float angle = ClientCastState.dbdNeedleAngle;
+                float start = ClientCastState.dbdZoneStart;
+                float end = start + ClientCastState.dbdZoneSize;
+                int result = 0;
+                if (angle >= start && angle <= end) {
+                    float mid = start + ClientCastState.dbdZoneSize * 0.5f;
+                    float halfPerfect = ClientCastState.dbdPerfectSize * 0.5f;
+                    result = (angle >= mid - halfPerfect && angle <= mid + halfPerfect) ? 2 : 1;
+                }
+                ClientCastState.completeQtePart(true, result);
+                return EventResult.interruptFalse();
             }
             return EventResult.pass();
         });

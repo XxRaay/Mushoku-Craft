@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "mushokucraft:block/barrier_labyrinth_runic_lamp"
+  }
+}

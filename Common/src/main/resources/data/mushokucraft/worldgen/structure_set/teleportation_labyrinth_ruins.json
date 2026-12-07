@@ -1,0 +1,14 @@
+{
+  "placement": {
+    "type": "minecraft:random_spread",
+    "salt": 718492013,
+    "separation": 48,
+    "spacing": 80
+  },
+  "structures": [
+    {
+      "structure": "mushokucraft:teleportation_labyrinth_ruins",
+      "weight": 1
+    }
+  ]
+}

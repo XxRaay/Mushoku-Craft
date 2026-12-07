@@ -3,6 +3,7 @@ package com.mushokucraft.crafting;
 import com.mushokucraft.config.MushokuConfig;
 import com.mushokucraft.data.PlayerMasteryData;
 import com.mushokucraft.data.PlayerMasteryProvider;
+import com.mushokucraft.init.ModBlocks;
 import com.mushokucraft.init.ModMenuTypes;
 import com.mushokucraft.network.SyncManaPacket;
 import com.mushokucraft.weapon.modular.ModularWeaponItem;
@@ -22,6 +23,7 @@ import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
@@ -34,10 +36,25 @@ public class ModularAnvilMenu extends AbstractContainerMenu {
 
     private final SimpleContainer container = new SimpleContainer(5);
     private final Player player;
+    private final ContainerLevelAccess access;
+
+    // Active forging session state (materials and mana are consumed when forging starts)
+    private boolean isForging = false;
+    private WeaponForm forgingForm = null;
+    private WeaponMaterial forgingBlade = null;
+    private WeaponMaterial forgingGuard = null;
+    private WeaponMaterial forgingHandle = null;
+    private WeaponCoreType forgingCore = null;
+    private String forgingCustomName = "";
 
     public ModularAnvilMenu(int containerId, Inventory playerInventory) {
+        this(containerId, playerInventory, ContainerLevelAccess.NULL);
+    }
+
+    public ModularAnvilMenu(int containerId, Inventory playerInventory, ContainerLevelAccess access) {
         super(ModMenuTypes.MODULAR_ANVIL.get(), containerId);
         this.player = playerInventory.player;
+        this.access = access;
 
         // 0: Blade Slot
         this.addSlot(new Slot(container, BLADE_SLOT, 17, 19));
@@ -107,7 +124,20 @@ public class ModularAnvilMenu extends AbstractContainerMenu {
         serverForgeWeapon(serverPlayer, formId, customName, 0.70f);
     }
 
-    public void serverForgeWeapon(ServerPlayer serverPlayer, String formId, String customName, float qualityScore) {
+    private void clearForgingState() {
+        this.isForging = false;
+        this.forgingForm = null;
+        this.forgingBlade = null;
+        this.forgingGuard = null;
+        this.forgingHandle = null;
+        this.forgingCore = null;
+        this.forgingCustomName = "";
+    }
+
+    public void serverStartForging(ServerPlayer serverPlayer, String formId, String customName) {
+        if (this.isForging) {
+            return;
+        }
         if (!canForge(serverPlayer)) {
             serverPlayer.displayClientMessage(Component.translatable("gui.mushokucraft.modular_anvil.fail_mana"), true);
             return;
@@ -121,11 +151,13 @@ public class ModularAnvilMenu extends AbstractContainerMenu {
         WeaponMaterial blade = WeaponMaterialRegistry.findMaterial(bladeStack);
         WeaponMaterial guard = WeaponMaterialRegistry.findMaterial(guardStack);
         WeaponMaterial handle = WeaponMaterialRegistry.findMaterial(handleStack);
+        if (blade == null || guard == null || handle == null) {
+            return;
+        }
         WeaponCoreType core = WeaponCoreRegistry.fromItem(coreStack);
-
         WeaponForm form = WeaponForm.byId(formId);
 
-        // Consume mana
+        // Consume mana immediately on start so exiting mid-minigame cannot refund it
         PlayerMasteryData mastery = (PlayerMasteryData) PlayerMasteryProvider.get(serverPlayer);
         float manaCost = MushokuConfig.MODULAR_ANVIL_BASE_MANA_COST.get().floatValue();
         if (mastery != null) {
@@ -133,20 +165,52 @@ public class ModularAnvilMenu extends AbstractContainerMenu {
             NetworkManager.sendToPlayer(serverPlayer, new SyncManaPacket(mastery.getMana(), mastery.getMaxMana()));
         }
 
-        // Consume 1 item from each input
+        // Consume 1 item from each input immediately on start
         bladeStack.shrink(1);
         guardStack.shrink(1);
         handleStack.shrink(1);
         if (core != null && !coreStack.isEmpty()) {
             coreStack.shrink(1);
         }
+        container.setChanged();
+
+        this.isForging = true;
+        this.forgingForm = form;
+        this.forgingBlade = blade;
+        this.forgingGuard = guard;
+        this.forgingHandle = handle;
+        this.forgingCore = core;
+        String safeName = customName != null ? customName.trim() : "";
+        if (safeName.length() > 48) {
+            safeName = safeName.substring(0, 48);
+        }
+        this.forgingCustomName = safeName;
+
+        this.broadcastChanges();
+    }
+
+    public void serverForgeWeapon(ServerPlayer serverPlayer, String formId, String customName, float qualityScore) {
+        if (!this.isForging || this.forgingForm == null || this.forgingBlade == null || this.forgingGuard == null || this.forgingHandle == null) {
+            return;
+        }
+        if (!container.getItem(RESULT_SLOT).isEmpty()) {
+            return;
+        }
+
+        WeaponForm form = this.forgingForm;
+        WeaponMaterial blade = this.forgingBlade;
+        WeaponMaterial guard = this.forgingGuard;
+        WeaponMaterial handle = this.forgingHandle;
+        WeaponCoreType core = this.forgingCore;
+        String lockedName = this.forgingCustomName;
+        clearForgingState();
 
         // Determine quality from mini-game score
-        float clampedScore = Math.clamp(qualityScore, 0.0f, 1.0f);
+        float clampedScore = Float.isFinite(qualityScore) ? Math.clamp(qualityScore, 0.0f, 1.0f) : 0.0f;
         WeaponQuality qualityTier = WeaponQuality.fromScore(clampedScore);
 
         String crafterName = serverPlayer.getGameProfile().getName();
-        ItemStack forgedWeapon = ModularWeaponItem.createWeapon(form, blade, guard, handle, core, crafterName, qualityTier, clampedScore, customName);
+        ItemStack forgedWeapon = ModularWeaponItem.createWeapon(form, blade, guard, handle, core, crafterName, qualityTier, clampedScore, lockedName);
 
         container.setItem(RESULT_SLOT, forgedWeapon);
         this.slots.get(RESULT_SLOT).setChanged();
@@ -235,11 +299,12 @@ public class ModularAnvilMenu extends AbstractContainerMenu {
     @Override
     public void removed(Player player) {
         super.removed(player);
+        clearForgingState();
         this.clearContainer(player, this.container);
     }
 
     @Override
     public boolean stillValid(Player player) {
-        return true;
+        return stillValid(this.access, player, ModBlocks.MODULAR_ANVIL.get());
     }
 }

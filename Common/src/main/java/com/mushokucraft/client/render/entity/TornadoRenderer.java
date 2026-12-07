@@ -3,6 +3,7 @@ package com.mushokucraft.client.render.entity;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
+import com.mushokucraft.client.render.model.TornadoModel;
 import com.mushokucraft.config.MushokuConfig;
 import com.mushokucraft.magic.entity.TornadoEntity;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -18,9 +19,14 @@ public class TornadoRenderer extends EntityRenderer<TornadoEntity> {
             ResourceLocation.fromNamespaceAndPath("mushokucraft", "textures/entity/tornado_ground.png");
     private static final ResourceLocation VORTEX_TEXTURE =
             ResourceLocation.fromNamespaceAndPath("mushokucraft", "textures/entity/tornado_vortex.png");
+    private static final ResourceLocation MODEL_TEXTURE =
+            ResourceLocation.fromNamespaceAndPath("mushokucraft", "textures/entity/tornado.png");
+
+    private final TornadoModel model;
 
     public TornadoRenderer(EntityRendererProvider.Context context) {
         super(context);
+        this.model = new TornadoModel(context.bakeLayer(TornadoModel.LAYER_LOCATION));
     }
 
     @Override
@@ -88,6 +94,19 @@ public class TornadoRenderer extends EntityRenderer<TornadoEntity> {
                 rBottom * 0.32F, rTop * 0.35F, height * 1.1F,
                 7.0F, 0.52F, ageInTicks,
                 245, 255, 255, 215);
+
+        // 3. 3D Blockbench Multi-Tiered Tornado Funnel & Crown Model
+        poseStack.pushPose();
+        float xzScale = rTop / 1.35F;
+        float yScale = height / 2.6F;
+        poseStack.scale(xzScale, yScale, xzScale);
+        poseStack.mulPose(Axis.XP.rotationDegrees(180.0F));
+        poseStack.translate(0.0F, -1.5F, 0.0F);
+
+        this.model.setupAnim(entity, 0.0F, 0.0F, ageInTicks, 0.0F, 0.0F);
+        VertexConsumer modelConsumer = buffer.getBuffer(RenderType.entityTranslucent(MODEL_TEXTURE));
+        this.model.renderToBuffer(poseStack, modelConsumer, fullBright, OverlayTexture.NO_OVERLAY, 0xFFFFFFFF);
+        poseStack.popPose();
 
         poseStack.popPose();
         super.render(entity, entityYaw, partialTicks, poseStack, buffer, packedLight);

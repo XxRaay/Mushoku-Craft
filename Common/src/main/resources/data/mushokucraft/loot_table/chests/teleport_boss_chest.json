@@ -1,0 +1,250 @@
+{
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "rolls": 1,
+      "bonus_rolls": 0.0,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "mushokucraft:large_mana_crystal",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1.0,
+                "max": 3.0
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "bonus_rolls": 0.0,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "mushokucraft:ancient_manuscript",
+          "weight": 40,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "minecraft:custom_data": {
+                  "CircleType": "mushokucraft:dimensional_gate"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mushokucraft:ancient_manuscript",
+          "weight": 30,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "minecraft:custom_data": {
+                  "CircleType": "mushokucraft:soul_anchor"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mushokucraft:ancient_manuscript",
+          "weight": 30,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "minecraft:custom_data": {
+                  "CircleType": "mushokucraft:magic_creation"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "rolls": {
+        "type": "minecraft:uniform",
+        "min": 1.0,
+        "max": 2.0
+      },
+      "bonus_rolls": 0.0,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "mushokucraft:water_archmage_staff",
+          "weight": 12
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mushokucraft:fire_archmage_staff",
+          "weight": 12
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mushokucraft:earth_archmage_staff",
+          "weight": 12
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mushokucraft:wind_archmage_staff",
+          "weight": 12
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mushokucraft:roxy_staff",
+          "weight": 5
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mushokucraft:sylphie_wand",
+          "weight": 5
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mushokucraft:aqua_heartia",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mushokucraft:sword_god_scroll",
+          "weight": 10
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mushokucraft:north_god_scroll",
+          "weight": 10
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mushokucraft:water_god_scroll",
+          "weight": 10
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mushokucraft:chronos_pocket_watch",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mushokucraft:eye_of_laplace",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mushokucraft:celestial_mana_core",
+          "weight": 2
+        }
+      ]
+    },
+    {
+      "rolls": {
+        "type": "minecraft:uniform",
+        "min": 3.0,
+        "max": 5.0
+      },
+      "bonus_rolls": 0.0,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:diamond",
+          "weight": 10,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 3.0,
+                "max": 8.0
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:netherite_scrap",
+          "weight": 6,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1.0,
+                "max": 3.0
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:emerald_block",
+          "weight": 5,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1.0,
+                "max": 2.0
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:enchanted_golden_apple",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mushokucraft:manatite_scale",
+          "weight": 6,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 2.0,
+                "max": 5.0
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mushokucraft:manatite_hydra_core",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mushokucraft:rift_stalker_core",
+          "weight": 4
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "bonus_rolls": 0.0,
+      "entries": [
+        { "type": "minecraft:item", "name": "mushokucraft:water_king_scroll", "weight": 14 },
+        { "type": "minecraft:item", "name": "mushokucraft:fire_king_scroll", "weight": 12 },
+        { "type": "minecraft:item", "name": "mushokucraft:earth_king_scroll", "weight": 12 },
+        { "type": "minecraft:item", "name": "mushokucraft:wind_king_scroll", "weight": 12 },
+        { "type": "minecraft:item", "name": "mushokucraft:healing_king_scroll", "weight": 10 },
+        { "type": "minecraft:empty", "weight": 40 }
+      ]
+    }
+  ],
+  "random_sequence": "mushokucraft:chests/teleport_boss_chest"
+}

@@ -1,0 +1,27 @@
+{
+    "type":  "minecraft:crafting_shaped",
+    "category":  "equipment",
+    "pattern":  [
+                    " PA",
+                    " C ",
+                    "D  "
+                ],
+    "key":  {
+                "C":  {
+                          "item":  "mushokucraft:large_mana_crystal"
+                      },
+                "D":  {
+                          "item":  "minecraft:diamond"
+                      },
+                "P":  {
+                          "item":  "minecraft:blaze_rod"
+                      },
+                "A":  {
+                          "item":  "mushokucraft:fire_adept_staff"
+                      }
+            },
+    "result":  {
+                   "id":  "mushokucraft:fire_archmage_staff",
+                   "count":  1
+               }
+}

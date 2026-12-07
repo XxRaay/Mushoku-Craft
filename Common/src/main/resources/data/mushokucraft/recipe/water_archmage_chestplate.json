@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "W M",
+    "WPW",
+    "GWG"
+  ],
+  "key": {
+    "W": {
+      "item": "minecraft:blue_wool"
+    },
+    "M": {
+      "item": "mushokucraft:medium_mana_crystal"
+    },
+    "P": {
+      "item": "minecraft:prismarine_crystals"
+    },
+    "G": {
+      "item": "minecraft:gold_ingot"
+    }
+  },
+  "result": {
+    "id": "mushokucraft:water_archmage_chestplate",
+    "count": 1
+  }
+}

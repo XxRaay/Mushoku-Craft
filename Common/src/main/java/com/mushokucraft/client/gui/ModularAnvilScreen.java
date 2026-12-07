@@ -7,6 +7,7 @@ import com.mushokucraft.crafting.ModularAnvilMenu;
 import com.mushokucraft.data.PlayerMasteryData;
 import com.mushokucraft.data.PlayerMasteryProvider;
 import com.mushokucraft.network.ForgeWeaponPacket;
+import com.mushokucraft.network.StartForgingPacket;
 import com.mushokucraft.weapon.modular.ModularWeaponItem;
 import com.mushokucraft.weapon.modular.WeaponCoreRegistry;
 import com.mushokucraft.weapon.modular.WeaponCoreType;
@@ -160,6 +161,9 @@ public class ModularAnvilScreen extends AbstractContainerScreen<ModularAnvilMenu
             return;
         }
 
+        // Notify server to consume materials and mana immediately so exiting mid-minigame cannot refund them
+        NetworkManager.sendToServer(new StartForgingPacket(this.selectedForm.getId(), this.nameField.getValue()));
+
         // Start QTE mini-game
         this.forgingState = ForgingState.STRIKE_1;
         this.currentStrike = 1;
@@ -247,16 +251,6 @@ public class ModularAnvilScreen extends AbstractContainerScreen<ModularAnvilMenu
             p.life--;
             if (p.life <= 0) {
                 it.remove();
-            }
-        }
-
-        // Check if player emptied materials mid-forging
-        if (forgingState != ForgingState.IDLE && this.minecraft != null && this.minecraft.player != null) {
-            if (!this.menu.canForge(this.minecraft.player) && forgingState != ForgingState.COMPLETED) {
-                // Interrupted
-                this.forgingState = ForgingState.IDLE;
-                this.forgeButton.setMessage(Component.translatable("gui.mushokucraft.modular_anvil.forge"));
-                return;
             }
         }
 

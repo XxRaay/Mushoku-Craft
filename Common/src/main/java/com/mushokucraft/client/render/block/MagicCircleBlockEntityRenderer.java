@@ -63,7 +63,7 @@ public class MagicCircleBlockEntityRenderer implements BlockEntityRenderer<Magic
         boolean isGateCandidate = be.hasDimensionalGateType();
         boolean isAnchorActive = be.isSoulAnchor();
         boolean isAnchorCandidate = be.hasSoulAnchorType();
-        boolean isLinked = be.getLinkedPos() != null;
+        boolean isLinked = be.getLinkedPos() != null || be.isDungeonEntranceMode() || be.isDungeonReturnMode();
         float currentMana = be.getCurrentMana();
         float reqMana = Math.max(1.0f, be.getRequiredMana());
         float chargeRatio = Math.min(1.0f, currentMana / reqMana);

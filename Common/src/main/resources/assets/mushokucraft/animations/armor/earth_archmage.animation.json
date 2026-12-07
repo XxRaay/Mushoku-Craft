@@ -1,0 +1,19 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "idle": {
+      "loop": true,
+      "animation_length": 4.5,
+      "bones": {
+        "earth_cape": {
+          "rotation": {
+            "0.0": [0.0, 0.0, 0.0],
+            "1.5": [2.0, 0.0, 0.5],
+            "3.0": [1.0, 0.0, -0.5],
+            "4.5": [0.0, 0.0, 0.0]
+          }
+        }
+      }
+    }
+  }
+}

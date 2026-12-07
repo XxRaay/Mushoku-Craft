@@ -7,11 +7,17 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.entity.AnimationState;
 import net.minecraft.world.level.storage.loot.LootTable;
+import software.bernie.geckolib.animatable.GeoEntity;
+import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
+import software.bernie.geckolib.animation.AnimatableManager;
+import software.bernie.geckolib.animation.AnimationController;
+import software.bernie.geckolib.animation.RawAnimation;
+import software.bernie.geckolib.util.GeckoLibUtil;
 
-public class DeadSabertoothWolfEntity extends AbstractCarcassEntity {
-    public final AnimationState deadAnimationState = new AnimationState();
+public class DeadSabertoothWolfEntity extends AbstractCarcassEntity implements GeoEntity {
+    private static final RawAnimation DEAD_ANIM = RawAnimation.begin().thenPlayAndHold("animation.sabertooth_wolf.dead");
+    private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
     
     public static final ResourceKey<LootTable> CARCASS_LOOT = ResourceKey.create(
             Registries.LOOT_TABLE,
@@ -23,11 +29,13 @@ public class DeadSabertoothWolfEntity extends AbstractCarcassEntity {
     }
 
     @Override
-    public void tick() {
-        super.tick();
-        if (this.level().isClientSide()) {
-            this.deadAnimationState.startIfStopped(this.tickCount);
-        }
+    public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
+        controllers.add(new AnimationController<>(this, "dead", 0, event -> event.setAndContinue(DEAD_ANIM)));
+    }
+
+    @Override
+    public AnimatableInstanceCache getAnimatableInstanceCache() {
+        return this.cache;
     }
 
     @Override

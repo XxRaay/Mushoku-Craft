@@ -36,6 +36,18 @@
     "mushokucraft:ancient_manuscript_desert_pyramid",
     "mushokucraft:ancient_manuscript_jungle_temple",
     "mushokucraft:ancient_manuscript_woodland_mansion",
-    "mushokucraft:ancient_manuscript_pillager_outpost"
+    "mushokucraft:ancient_manuscript_pillager_outpost",
+    "mushokucraft:barrier_grimoire_stronghold_library",
+    "mushokucraft:barrier_grimoire_woodland_mansion",
+    "mushokucraft:barrier_grimoire_end_city",
+    "mushokucraft:barrier_grimoire_desert_pyramid",
+    "mushokucraft:barrier_grimoire_jungle_temple",
+    "mushokucraft:healing_book_dungeon",
+    "mushokucraft:healing_book_mineshaft",
+    "mushokucraft:healing_book_stronghold_library",
+    "mushokucraft:healing_book_desert_pyramid",
+    "mushokucraft:healing_book_jungle_temple",
+    "mushokucraft:healing_book_woodland_mansion",
+    "mushokucraft:healing_book_pillager_outpost"
   ]
 }

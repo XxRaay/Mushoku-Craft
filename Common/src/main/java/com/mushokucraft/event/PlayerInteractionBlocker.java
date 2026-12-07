@@ -1,30 +1,29 @@
 package com.mushokucraft.event;
 
-import com.mushokucraft.client.input.ClientCastState;
-import com.mushokucraft.client.input.CombatInputHandler;
 import com.mushokucraft.magic.ServerChargeManager;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 
 import dev.architectury.event.events.common.InteractionEvent;
 import dev.architectury.event.EventResult;
-import dev.architectury.utils.Env;
-import dev.architectury.utils.EnvExecutor;
+
+import java.util.function.BooleanSupplier;
 
 public class PlayerInteractionBlocker {
+    private static volatile BooleanSupplier clientBusySupplier = () -> false;
+
+    public static void setClientBusySupplier(BooleanSupplier supplier) {
+        clientBusySupplier = supplier != null ? supplier : () -> false;
+    }
+
     private static boolean isBusy(Player player) {
         if (player.level().isClientSide) {
-            return dev.architectury.platform.Platform.getEnvironment() == dev.architectury.utils.Env.CLIENT && isClientBusy();
+            return clientBusySupplier.getAsBoolean();
         }
-        if (player instanceof ServerPlayer) {
-            ServerPlayer sp = (ServerPlayer)player;
+        if (player instanceof ServerPlayer sp) {
             return ServerChargeManager.isCharging(sp) || com.mushokucraft.magic.ServerCastManager.hasActiveCast(sp.getUUID());
         }
         return false;
-    }
-
-    private static boolean isClientBusy() {
-        return ClientCastState.isCasting || CombatInputHandler.isCharging();
     }
 
     public static void register() {

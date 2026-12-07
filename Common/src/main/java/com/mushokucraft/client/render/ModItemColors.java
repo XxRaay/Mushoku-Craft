@@ -24,6 +24,13 @@ public class ModItemColors {
         return 0xFFFFFFFF;
     }
 
+    public static int getElixirColor(ItemStack stack, int tintIndex) {
+        if (tintIndex == 0) {
+            return toOpaque(com.mushokucraft.item.CustomElixirItem.getColor(stack));
+        }
+        return -1;
+    }
+
     private static int toOpaque(int rgb) {
         return 0xFF000000 | (rgb & 0x00FFFFFF);
     }

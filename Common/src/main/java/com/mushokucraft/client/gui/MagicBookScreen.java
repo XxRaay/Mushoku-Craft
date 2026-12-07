@@ -17,15 +17,21 @@ public class MagicBookScreen
 extends Screen {
     private final String elementPrefix;
     private final java.util.List<String> spellIds;
+    private final boolean ancientWeathered;
     private int currentPage;
     private static final java.util.Map<String, Integer> LAST_OPENED_PAGES = new java.util.HashMap<>();
     private PageButton forwardButton;
     private PageButton backButton;
 
     public MagicBookScreen(String elementPrefix, java.util.List<String> spellIds) {
+        this(elementPrefix, spellIds, false);
+    }
+
+    public MagicBookScreen(String elementPrefix, java.util.List<String> spellIds, boolean ancientWeathered) {
         super((Component)Component.translatable((String)("gui.mushokucraft." + elementPrefix + "_magic_book.title")));
         this.elementPrefix = elementPrefix;
         this.spellIds = spellIds;
+        this.ancientWeathered = ancientWeathered;
         this.currentPage = Math.min(LAST_OPENED_PAGES.getOrDefault(elementPrefix, 0), spellIds.size() - 1);
         if (this.currentPage < 0) this.currentPage = 0;
     }
@@ -78,7 +84,13 @@ extends Screen {
         int bookHeight = 247;
         int x = (this.width - bookWidth) / 2;
         int y = (this.height - bookHeight) / 2;
+        if (this.ancientWeathered) {
+            com.mojang.blaze3d.systems.RenderSystem.setShaderColor(0.84f, 0.74f, 0.58f, 1.0f);
+        }
         guiGraphics.blit(ResourceLocation.fromNamespaceAndPath((String)"mushokucraft", (String)"textures/gui/custom_book.png"), x, y, 0.0f, 0.0f, bookWidth, bookHeight, bookWidth, bookHeight);
+        if (this.ancientWeathered) {
+            com.mojang.blaze3d.systems.RenderSystem.setShaderColor(1.0f, 1.0f, 1.0f, 1.0f);
+        }
     }
 
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
@@ -115,6 +127,11 @@ extends Screen {
                 
                 guiGraphics.drawString(this.font, masteryText, (int)((float)(x + 18) / 0.9f), (int)((float)(y + 115) / 0.9f), 0xFF2E1A0B, false);
             } catch (Exception e) {}
+        }
+        if (this.ancientWeathered) {
+            guiGraphics.drawString(this.font,
+                    Component.translatable("gui.mushokucraft.barrier_magic_book.ancient_warning"),
+                    (int)((float)(x + 18) / 0.9f), (int)((float)(y + 145) / 0.9f), 0xFF6B2D15, false);
         }
         guiGraphics.pose().popPose();
         guiGraphics.pose().popPose();
