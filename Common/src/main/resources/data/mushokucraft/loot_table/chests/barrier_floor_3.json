@@ -1,0 +1,247 @@
+{
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "rolls": {
+        "type": "minecraft:uniform",
+        "min": 4.0,
+        "max": 7.0
+      },
+      "bonus_rolls": 0.0,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "mushokucraft:medium_mana_crystal",
+          "weight": 10,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1.0,
+                "max": 3.0
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mushokucraft:large_mana_crystal",
+          "weight": 8,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1.0,
+                "max": 2.0
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:diamond",
+          "weight": 10,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 2.0,
+                "max": 6.0
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:netherite_scrap",
+          "weight": 6,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1.0,
+                "max": 3.0
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:golden_apple",
+          "weight": 7,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1.0,
+                "max": 3.0
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:enchanted_golden_apple",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:book",
+          "weight": 6,
+          "functions": [
+            {
+              "function": "minecraft:enchant_with_levels",
+              "levels": {
+                "type": "minecraft:uniform",
+                "min": 24.0,
+                "max": 30.0
+              },
+              "options": "#minecraft:on_random_loot"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "rolls": {
+        "type": "minecraft:uniform",
+        "min": 1.0,
+        "max": 2.0
+      },
+      "bonus_rolls": 0.0,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "mushokucraft:ancient_manuscript",
+          "weight": 10,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "minecraft:custom_data": {
+                  "CircleType": "mushokucraft:dimensional_gate"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mushokucraft:ancient_manuscript",
+          "weight": 8,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "minecraft:custom_data": {
+                  "CircleType": "mushokucraft:soul_anchor"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mushokucraft:ancient_manuscript",
+          "weight": 8,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "minecraft:custom_data": {
+                  "CircleType": "mushokucraft:magic_creation"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mushokucraft:ancient_barrier_grimoire",
+          "weight": 8
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mushokucraft:sword_god_scroll",
+          "weight": 5
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mushokucraft:north_god_scroll",
+          "weight": 5
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mushokucraft:water_god_scroll",
+          "weight": 5
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mushokucraft:water_archmage_staff",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mushokucraft:fire_archmage_staff",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mushokucraft:earth_archmage_staff",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mushokucraft:wind_archmage_staff",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mushokucraft:mage_knight_amulet",
+          "weight": 6
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mushokucraft:sorcerer_band",
+          "weight": 6
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mushokucraft:duelist_ring",
+          "weight": 6
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mushokucraft:vitality_mana_ring",
+          "weight": 6
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mushokucraft:kekkai_crystal_shard",
+          "weight": 5,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1.0,
+                "max": 2.0
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mushokucraft:living_aegis_core",
+          "weight": 3
+        }
+      ]
+    }
+  ],
+  "random_sequence": "mushokucraft:chests/barrier_floor_3"
+}

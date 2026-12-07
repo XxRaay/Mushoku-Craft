@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " E ",
+    "WMW",
+    "W C"
+  ],
+  "key": {
+    "E": {
+      "item": "minecraft:emerald"
+    },
+    "W": {
+      "item": "minecraft:brown_wool"
+    },
+    "M": {
+      "item": "mushokucraft:medium_mana_crystal"
+    },
+    "C": {
+      "item": "minecraft:copper_ingot"
+    }
+  },
+  "result": {
+    "id": "mushokucraft:earth_archmage_helmet",
+    "count": 1
+  }
+}

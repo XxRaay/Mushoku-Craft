@@ -20,12 +20,14 @@ public class MushokuCraftCommon {
 
     public static void init() {
         LOGGER.info("Initializing Mushoku Craft Common...");
+        com.mushokucraft.config.MushokuConfig.load();
         
         // Register Registries
         ModBlocks.register();
         com.mushokucraft.init.ModBlockEntities.register();
         com.mushokucraft.init.ModMenuTypes.register();
         ModEntities.register();
+        com.mushokucraft.init.ModArmorMaterials.register();
         ModItems.register();
         ModCreativeTabs.register();
         ModEffects.register();
@@ -44,16 +46,18 @@ public class MushokuCraftCommon {
             com.mushokucraft.init.ModProfessions.registerTrades();
         }
         com.mushokucraft.worldgen.VillageStructureInjector.register();
-        
+        com.mushokucraft.init.ModStructures.register();
+
         // Register Networking
         ModNetworking.register();
-        
+
         // Register Events
         ModGameEvents.register();
         ModEventBusEvents.register();
         AdvancementHandler.register();
         PlayerInteractionBlocker.register();
         PlayerSessionHandler.register();
+        com.mushokucraft.dungeon.DungeonProtectionHandler.register();
         com.mushokucraft.command.ModCommands.register();
         
         // Combat
@@ -67,6 +71,7 @@ public class MushokuCraftCommon {
         ServerChargeManager.register();
         com.mushokucraft.magic.companion.SummonCompanionManager.init();
         com.mushokucraft.magic.circle.SoulRecallHandler.register();
+        com.mushokucraft.alchemy.cauldron.CauldronInteractionHandler.register();
         
         LOGGER.info("Mushoku Craft Common initialized.");
     }

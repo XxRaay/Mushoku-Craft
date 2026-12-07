@@ -23,8 +23,9 @@ public class PlayerRendererMixin {
         if (ClientSandstormTracker.isCamouflaged(player)) {
             ResourceLocation skin = player.getSkin().texture();
             VertexConsumer armConsumer = buffer.getBuffer(RenderType.entityTranslucent(skin));
-            arm.render(poseStack, armConsumer, packedLight, OverlayTexture.NO_OVERLAY, ClientSandstormTracker.SAND_CAMOUFLAGE_COLOR);
-            sleeve.render(poseStack, armConsumer, packedLight, OverlayTexture.NO_OVERLAY, ClientSandstormTracker.SAND_CAMOUFLAGE_COLOR);
+            int color = ClientSandstormTracker.getColor(player);
+            arm.render(poseStack, armConsumer, packedLight, OverlayTexture.NO_OVERLAY, color);
+            sleeve.render(poseStack, armConsumer, packedLight, OverlayTexture.NO_OVERLAY, color);
             ci.cancel();
         }
     }

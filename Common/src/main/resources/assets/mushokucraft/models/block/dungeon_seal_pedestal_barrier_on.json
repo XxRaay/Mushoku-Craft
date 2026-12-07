@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "bottom": "mushokucraft:block/barrier_labyrinth_stone",
+    "side": "mushokucraft:block/dungeon_seal_pedestal_barrier_side",
+    "top": "mushokucraft:block/dungeon_seal_pedestal_barrier_top_on"
+  }
+}

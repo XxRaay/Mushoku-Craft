@@ -35,6 +35,9 @@ public record InscribeCanvasPacket(byte[] gridData, boolean isMainHand) implemen
     }
 
     public void handle(ServerPlayer player) {
+        if (gridData == null || gridData.length != MagicCirclePattern.TOTAL_PIXELS) {
+            return;
+        }
         InteractionHand hand = isMainHand ? InteractionHand.MAIN_HAND : InteractionHand.OFF_HAND;
         ItemStack canvasStack = player.getItemInHand(hand);
 

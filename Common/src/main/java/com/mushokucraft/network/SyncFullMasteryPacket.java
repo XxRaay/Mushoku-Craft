@@ -18,10 +18,6 @@ public record SyncFullMasteryPacket(CompoundTag data) implements CustomPacketPay
     public CustomPacketPayload.Type<? extends CustomPacketPayload> type() {
         return TYPE;
     }
-
-    public void handle(net.minecraft.world.entity.player.Player player) {
-        com.mushokucraft.client.network.ClientPayloadHandler.handleSyncFullMastery(this);
-    }
 }
 
 

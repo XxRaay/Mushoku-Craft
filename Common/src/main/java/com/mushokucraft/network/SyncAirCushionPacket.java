@@ -19,8 +19,4 @@ public record SyncAirCushionPacket(int entityId, boolean isActive) implements Cu
     public Type<? extends CustomPacketPayload> type() {
         return TYPE;
     }
-
-    public void handleClient() {
-        com.mushokucraft.client.network.ClientPayloadHandler.handleSyncAirCushion(this);
-    }
 }

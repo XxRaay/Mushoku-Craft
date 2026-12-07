@@ -25,9 +25,27 @@ public class FabricLootModifiers {
                         .add(LootItem.lootTableItem(ModItems.FIRE_MAGIC_BOOK.get()).setWeight(15))
                         .add(LootItem.lootTableItem(ModItems.EARTH_MAGIC_BOOK.get()).setWeight(15))
                         .add(LootItem.lootTableItem(ModItems.WIND_MAGIC_BOOK.get()).setWeight(15))
+                        .add(LootItem.lootTableItem(ModItems.HEALING_MAGIC_BOOK.get()).setWeight(12))
                         .add(LootItem.lootTableItem(ModItems.ANCIENT_MANUSCRIPT.get()).setWeight(4)) // very rare
                         .add(net.minecraft.world.level.storage.loot.entries.EmptyLootItem.emptyItem().setWeight(100));
                 tableBuilder.withPool(poolBuilder);
+            }
+
+            if (BuiltInLootTables.STRONGHOLD_LIBRARY.equals(key) ||
+                BuiltInLootTables.WOODLAND_MANSION.equals(key) ||
+                BuiltInLootTables.END_CITY_TREASURE.equals(key)) {
+                LootPool.Builder barrierPool = LootPool.lootPool()
+                        .setRolls(ConstantValue.exactly(1))
+                        .add(LootItem.lootTableItem(ModItems.ANCIENT_BARRIER_GRIMOIRE.get()).setWeight(8))
+                        .add(net.minecraft.world.level.storage.loot.entries.EmptyLootItem.emptyItem().setWeight(92));
+                tableBuilder.withPool(barrierPool);
+            } else if (BuiltInLootTables.DESERT_PYRAMID.equals(key) ||
+                       BuiltInLootTables.JUNGLE_TEMPLE.equals(key)) {
+                LootPool.Builder barrierPool = LootPool.lootPool()
+                        .setRolls(ConstantValue.exactly(1))
+                        .add(LootItem.lootTableItem(ModItems.ANCIENT_BARRIER_GRIMOIRE.get()).setWeight(3))
+                        .add(net.minecraft.world.level.storage.loot.entries.EmptyLootItem.emptyItem().setWeight(97));
+                tableBuilder.withPool(barrierPool);
             }
 
             if (BuiltInLootTables.END_CITY_TREASURE.equals(key)) {

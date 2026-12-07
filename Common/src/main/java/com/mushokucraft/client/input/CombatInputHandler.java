@@ -30,6 +30,8 @@ import org.lwjgl.glfw.GLFW;
 
 public class CombatInputHandler {
     private static boolean isCharging = false;
+    private static boolean chargingIsMouse = false;
+    private static int chargingInputCode = -1;
     private static KeyframeAnimationPlayer animationPlayer = null;
     private static SwordStyle lastStance = null;
     private static KeyframeAnimationPlayer stanceAnimationPlayer = null;
@@ -51,6 +53,9 @@ public class CombatInputHandler {
                 return EventResult.pass();
             }
             if (ClientCastState.isQteActive) {
+                if (ClientCastState.qteMode == 1 && !ClientCastState.qteMouseDone && button == 0) {
+                    return EventResult.pass();
+                }
                 return EventResult.interruptFalse();
             }
             if (action != GLFW.GLFW_PRESS) {
@@ -58,63 +63,69 @@ public class CombatInputHandler {
             }
             boolean isAttack = mc.options.keyAttack.matchesMouse(button);
             boolean isUseItem = mc.options.keyUse.matchesMouse(button);
-            
-            if (isAttack && ClientSpellState.selectedSpell != null) {
-                if (ClientCastState.isCasting) {
-                    return EventResult.interruptFalse();
+            boolean castSpell = ModKeybindings.CAST_SPELL_KEY.isUnbound()
+                    ? isAttack
+                    : ModKeybindings.CAST_SPELL_KEY.matchesMouse(button);
+            boolean castStance = ModKeybindings.CAST_STANCE_KEY.isUnbound()
+                    ? isUseItem
+                    : ModKeybindings.CAST_STANCE_KEY.matchesMouse(button);
+
+            if (castSpell) {
+                EventResult spellResult = handleSpellCastPress(mc, true, button);
+                if (spellResult != EventResult.pass()) {
+                    return spellResult;
                 }
-                String spellName = ClientSpellState.selectedSpell.getPath();
-                if (spellName.equals("longsword_light") || spellName.equals("longsword_of_silence")) {
-                    return EventResult.pass();
-                }
-                if (!isCharging) {
-                    isCharging = true;
-                    NetworkManager.sendToServer(new StartChargePacket(ClientSpellState.selectedSpell));
-                    if (spellName.equals("cumulonimbus")) {
-                        CombatInputHandler.startPlayerAnimation("cumulonimbus_charge");
-                    } else {
-                        CombatInputHandler.startPlayerAnimation("waterball_charge");
-                    }
-                }
-                mc.player.swing(InteractionHand.MAIN_HAND);
-                return EventResult.interruptFalse();
-            } else if (isUseItem) {
-                if (ClientSpellState.selectedSpell != null) {
-                    String spellName = ClientSpellState.selectedSpell.getPath();
-                    if (spellName.equals("longsword_light")) {
-                        ItemStack mainHand = mc.player.getMainHandItem();
-                        if (mc.player.getCooldowns().isOnCooldown(mainHand.getItem())) {
-                            return EventResult.interruptFalse();
-                        }
-                        NetworkManager.sendToServer(new StartChargePacket(ClientSpellState.selectedSpell));
-                        return EventResult.interruptFalse();
-                    }
-                    if (spellName.equals("longsword_of_silence")) {
-                        ItemStack mainHand = mc.player.getMainHandItem();
-                        if (mc.player.getCooldowns().isOnCooldown(mainHand.getItem())) {
-                            return EventResult.interruptFalse();
-                        }
-                        NetworkManager.sendToServer(new StartChargePacket(ClientSpellState.selectedSpell));
-                        CombatInputHandler.startPlayerAnimation("longsword_of_silence");
-                        return EventResult.interruptFalse();
-                    }
-                }
-                SwordStyle stance = ClientStanceState.selectedStance;
-                ItemStack mainHand = mc.player.getMainHandItem();
-                if (stance == SwordStyle.WATER_GOD && com.mushokucraft.combat.SwordCombatHelper.isSword(mainHand) && !mc.player.getCooldowns().isOnCooldown(mainHand.getItem())) {
-                    mc.player.getCooldowns().addCooldown(mainHand.getItem(), 40);
-                    CombatInputHandler.playParryAnimation();
-                    NetworkManager.sendToServer(new TriggerParryPacket());
-                    return EventResult.interruptFalse();
+            }
+            if (castStance) {
+                EventResult stanceResult = handleStanceCastPress(mc, true, button);
+                if (stanceResult != EventResult.pass()) {
+                    return stanceResult;
                 }
             }
             return EventResult.pass();
+        });
+
+        ClientRawInputEvent.KEY_PRESSED.register((client, keyCode, scanCode, action, modifiers) -> {
+            Minecraft mc = Minecraft.getInstance();
+            if (mc.player == null || mc.screen != null || ClientCastState.isQteActive || action != GLFW.GLFW_PRESS) {
+                return EventResult.pass();
+            }
+            if (!ModKeybindings.CAST_SPELL_KEY.isUnbound() && ModKeybindings.CAST_SPELL_KEY.matches(keyCode, scanCode)) {
+                EventResult spellResult = handleSpellCastPress(mc, false, keyCode);
+                if (spellResult != EventResult.pass()) {
+                    return spellResult;
+                }
+            }
+            if (!ModKeybindings.CAST_STANCE_KEY.isUnbound() && ModKeybindings.CAST_STANCE_KEY.matches(keyCode, scanCode)) {
+                EventResult stanceResult = handleStanceCastPress(mc, false, keyCode);
+                if (stanceResult != EventResult.pass()) {
+                    return stanceResult;
+                }
+            }
+            return EventResult.pass();
+        });
+
+        ClientTickEvent.CLIENT_PRE.register(mc -> {
+            if (mc.player != null && com.mushokucraft.client.render.WaterGodStanceTracker.isLocked()) {
+                if (mc.player.input != null) {
+                    mc.player.input.forwardImpulse = 0.0f;
+                    mc.player.input.leftImpulse = 0.0f;
+                    mc.player.input.jumping = false;
+                    mc.player.input.shiftKeyDown = false;
+                }
+                mc.player.xxa = 0.0f;
+                mc.player.yya = 0.0f;
+                mc.player.zza = 0.0f;
+                mc.player.setDeltaMovement(0.0, Math.min(0.0, mc.player.getDeltaMovement().y), 0.0);
+            }
         });
 
         ClientTickEvent.CLIENT_POST.register(mc -> {
             boolean holdingSword;
             SwordStyle currentStance;
             ClientCastState.tick();
+            com.mushokucraft.client.render.RemoteCastTracker.tick(mc);
+            com.mushokucraft.client.render.StaffClientHelper.tickAmbientParticles();
             if (mc.player == null || mc.player.isDeadOrDying()) {
                 if (isCharging) {
                     NetworkManager.sendToServer(new ReleaseChargePacket());
@@ -122,6 +133,7 @@ public class CombatInputHandler {
                 isCharging = false;
                 lastStance = null;
                 lastSelectedSlot = -1;
+                com.mushokucraft.client.render.WaterGodStanceTracker.stopStance();
                 ClientCastState.cancelAll();
                 return;
             }
@@ -136,6 +148,7 @@ public class CombatInputHandler {
                     isCharging = false;
                     NetworkManager.sendToServer(new ReleaseChargePacket());
                     CombatInputHandler.stopPlayerAnimation();
+                    com.mushokucraft.client.render.WaterGodStanceTracker.stopStance();
                     lastStance = null;
                 }
             }
@@ -149,6 +162,10 @@ public class CombatInputHandler {
             if (animationPlayer != null && !animationPlayer.isActive()) {
                 animationPlayer = null;
                 lastStance = null;
+            }
+            if (ClientCastState.isCasting && ClientCastState.currentSpell != null && (animationPlayer == null || !animationPlayer.isActive())) {
+                String anim = CombatInputHandler.resolveCastAnimation(mc.player, ClientCastState.currentSpell, ClientCastState.isLearningCast);
+                CombatInputHandler.startPlayerAnimation(anim);
             }
             SwordStyle swordStyle = currentStance = (holdingSword = com.mushokucraft.combat.SwordCombatHelper.isSword(mc.player.getMainHandItem())) ? ClientStanceState.selectedStance : null;
             if (currentStance != lastStance) {
@@ -165,14 +182,29 @@ public class CombatInputHandler {
             }
             if (isCharging) {
                 long window = mc.getWindow().getWindow();
-                boolean isMouseDown = org.lwjgl.glfw.GLFW.glfwGetMouseButton(window, org.lwjgl.glfw.GLFW.GLFW_MOUSE_BUTTON_LEFT) == org.lwjgl.glfw.GLFW.GLFW_PRESS 
-                                   || org.lwjgl.glfw.GLFW.glfwGetMouseButton(window, org.lwjgl.glfw.GLFW.GLFW_MOUSE_BUTTON_RIGHT) == org.lwjgl.glfw.GLFW.GLFW_PRESS;
-                if (!isMouseDown) {
+                boolean isHeld = chargingInputCode != -1 && (chargingIsMouse
+                        ? GLFW.glfwGetMouseButton(window, chargingInputCode) == GLFW.GLFW_PRESS
+                        : GLFW.glfwGetKey(window, chargingInputCode) == GLFW.GLFW_PRESS);
+                if (!isHeld) {
                     isCharging = false;
+                    chargingInputCode = -1;
                     NetworkManager.sendToServer(new ReleaseChargePacket());
                     CombatInputHandler.stopPlayerAnimation();
+                    com.mushokucraft.client.render.WaterGodStanceTracker.stopStance();
                     lastStance = null;
                 }
+            }
+            if (com.mushokucraft.client.render.WaterGodStanceTracker.isLocked() && mc.player != null) {
+                if (mc.player.input != null) {
+                    mc.player.input.forwardImpulse = 0.0f;
+                    mc.player.input.leftImpulse = 0.0f;
+                    mc.player.input.jumping = false;
+                    mc.player.input.shiftKeyDown = false;
+                }
+                mc.player.xxa = 0.0f;
+                mc.player.yya = 0.0f;
+                mc.player.zza = 0.0f;
+                mc.player.setDeltaMovement(0.0, Math.min(0.0, mc.player.getDeltaMovement().y), 0.0);
             }
             if (ClientSpellState.selectedSpell != null && ClientSpellState.selectedSpell.getPath().equals("icicle_break")) {
                 if (mc.level != null && mc.player != null) {
@@ -228,17 +260,43 @@ public class CombatInputHandler {
         if (mc.player == null) {
             return;
         }
+        animationPlayer = startPlayerAnimation(mc.player, animationName);
+    }
+
+    public static KeyframeAnimationPlayer startPlayerAnimation(AbstractClientPlayer player, String animationName) {
+        if (player == null || animationName == null) {
+            return null;
+        }
         try {
             IPlayable anim;
-            ModifierLayer animationLayer = (ModifierLayer)PlayerAnimationAccess.getPlayerAssociatedData((AbstractClientPlayer)mc.player).get(ResourceLocation.fromNamespaceAndPath("mushokucraft", "animation"));
+            ModifierLayer animationLayer = (ModifierLayer)PlayerAnimationAccess.getPlayerAssociatedData(player).get(ResourceLocation.fromNamespaceAndPath("mushokucraft", "animation"));
             if (animationLayer != null && (anim = PlayerAnimationRegistry.getAnimation(ResourceLocation.fromNamespaceAndPath("mushokucraft", animationName))) != null) {
-                animationPlayer = new KeyframeAnimationPlayer((KeyframeAnimation)anim);
-                animationLayer.setAnimation((IAnimation)animationPlayer);
+                KeyframeAnimationPlayer newPlayer = new KeyframeAnimationPlayer((KeyframeAnimation)anim);
+                animationLayer.setAnimation((IAnimation)newPlayer);
+                return newPlayer;
             }
         }
         catch (Exception e) {
             MushokuCraftCommon.LOGGER.error("Failed to play animation", (Throwable)e);
         }
+        return null;
+    }
+
+    /**
+     * Resolves the player animation name for casting or learning a spell.
+     */
+    public static String resolveCastAnimation(net.minecraft.world.entity.player.Player player, ResourceLocation spellId, boolean isLearning) {
+        String staffAnim = com.mushokucraft.client.render.StaffClientHelper.getCastPlayerAnimation(player);
+        if (staffAnim != null) {
+            return staffAnim;
+        }
+        if (isLearning) {
+            return "waterball_cast";
+        }
+        if (spellId != null && "cumulonimbus".equals(spellId.getPath())) {
+            return "cumulonimbus_charge";
+        }
+        return "waterball_charge";
     }
 
     public static void stopPlayerAnimation() {
@@ -273,6 +331,111 @@ public class CombatInputHandler {
         catch (Exception e) {
             MushokuCraftCommon.LOGGER.error("Failed to play stance animation", (Throwable)e);
         }
+    }
+
+    private static EventResult handleSpellCastPress(Minecraft mc, boolean isMouse, int inputCode) {
+        if (ClientSpellState.selectedSpell == null) {
+            return EventResult.pass();
+        }
+        if (ClientCastState.isCasting) {
+            return EventResult.interruptFalse();
+        }
+        String spellName = ClientSpellState.selectedSpell.getPath();
+        if (spellName.equals("longsword_light") || spellName.equals("longsword_of_silence")
+                || spellName.equals("north_god_feint") || spellName.equals("north_god_smoke_clones")
+                || spellName.equals("water_god_tachinagi") || spellName.equals("water_god_domain")) {
+            return EventResult.pass();
+        }
+        String staffAnim = com.mushokucraft.client.render.StaffClientHelper.getCastPlayerAnimation(mc.player);
+        if (!isCharging) {
+            isCharging = true;
+            chargingIsMouse = isMouse;
+            chargingInputCode = inputCode;
+            NetworkManager.sendToServer(new StartChargePacket(ClientSpellState.selectedSpell));
+            CombatInputHandler.startPlayerAnimation(CombatInputHandler.resolveCastAnimation(mc.player, ClientSpellState.selectedSpell, false));
+        }
+        if (staffAnim == null) {
+            mc.player.swing(InteractionHand.MAIN_HAND);
+        }
+        return EventResult.interruptFalse();
+    }
+
+    private static EventResult handleStanceCastPress(Minecraft mc, boolean isMouse, int inputCode) {
+        if (ClientSpellState.selectedSpell != null) {
+            String spellName = ClientSpellState.selectedSpell.getPath();
+            if (spellName.equals("longsword_light")) {
+                ItemStack mainHand = mc.player.getMainHandItem();
+                if (mc.player.getCooldowns().isOnCooldown(mainHand.getItem())) {
+                    return EventResult.interruptFalse();
+                }
+                NetworkManager.sendToServer(new StartChargePacket(ClientSpellState.selectedSpell));
+                mc.player.swing(InteractionHand.MAIN_HAND);
+                return EventResult.interruptFalse();
+            }
+            if (spellName.equals("longsword_of_silence")) {
+                ItemStack mainHand = mc.player.getMainHandItem();
+                if (mc.player.getCooldowns().isOnCooldown(mainHand.getItem())) {
+                    return EventResult.interruptFalse();
+                }
+                NetworkManager.sendToServer(new StartChargePacket(ClientSpellState.selectedSpell));
+                CombatInputHandler.startPlayerAnimation("longsword_of_silence");
+                return EventResult.interruptFalse();
+            }
+            if (spellName.equals("north_god_feint") || spellName.equals("north_god_smoke_clones")) {
+                NetworkManager.sendToServer(new StartChargePacket(ClientSpellState.selectedSpell));
+                mc.player.swing(InteractionHand.MAIN_HAND);
+                return EventResult.interruptFalse();
+            }
+            if (spellName.equals("water_god_tachinagi") || spellName.equals("water_god_domain")) {
+                ItemStack mainHand = mc.player.getMainHandItem();
+                if (!(mainHand.getItem() instanceof SwordItem)) {
+                    mc.player.displayClientMessage(net.minecraft.network.chat.Component.translatable("message.mushokucraft.requires_sword"), true);
+                    return EventResult.interruptFalse();
+                }
+                if (mc.player.getCooldowns().isOnCooldown(mainHand.getItem())) {
+                    return EventResult.interruptFalse();
+                }
+                com.mushokucraft.data.PlayerMasteryData data = com.mushokucraft.data.PlayerMasteryProvider.get(mc.player);
+                if (ClientStanceState.selectedStance != SwordStyle.WATER_GOD) {
+                    mc.player.displayClientMessage(net.minecraft.network.chat.Component.translatable("message.mushokucraft.requires_water_god_stance"), true);
+                    return EventResult.interruptFalse();
+                }
+                if (data != null && data.getStanceMastery(SwordStyle.WATER_GOD) < 0.99f) {
+                    mc.player.displayClientMessage(net.minecraft.network.chat.Component.translatable("message.mushokucraft.requires_max_mastery"), true);
+                    return EventResult.interruptFalse();
+                }
+                if (spellName.equals("water_god_domain")) {
+                    if (data != null && !data.hasUnlockedWaterGodDomain()) {
+                        mc.player.displayClientMessage(net.minecraft.network.chat.Component.translatable("message.mushokucraft.spell_not_unlocked"), true);
+                        return EventResult.interruptFalse();
+                    }
+                    if (data != null) {
+                        float initialCost = (float) (data.getMaxMana() * com.mushokucraft.config.MushokuConfig.WATER_GOD_DOMAIN_INITIAL_MANA_PERCENT.get());
+                        if (data.getMana() < initialCost) {
+                            mc.player.displayClientMessage(net.minecraft.network.chat.Component.translatable("message.mushokucraft.not_enough_mana"), true);
+                            return EventResult.interruptFalse();
+                        }
+                    }
+                }
+
+                isCharging = true;
+                chargingIsMouse = isMouse;
+                chargingInputCode = inputCode;
+                NetworkManager.sendToServer(new StartChargePacket(ClientSpellState.selectedSpell));
+                CombatInputHandler.startPlayerAnimation("water_god_stance");
+                com.mushokucraft.client.render.WaterGodStanceTracker.startStance(mc.player);
+                return EventResult.interruptFalse();
+            }
+        }
+        SwordStyle stance = ClientStanceState.selectedStance;
+        ItemStack mainHand = mc.player.getMainHandItem();
+        if (stance == SwordStyle.WATER_GOD && com.mushokucraft.combat.SwordCombatHelper.isSword(mainHand) && !mc.player.getCooldowns().isOnCooldown(mainHand.getItem())) {
+            mc.player.getCooldowns().addCooldown(mainHand.getItem(), 40);
+            CombatInputHandler.playParryAnimation();
+            NetworkManager.sendToServer(new TriggerParryPacket());
+            return EventResult.interruptFalse();
+        }
+        return EventResult.pass();
     }
 
     private static void stopStanceAnimation() {

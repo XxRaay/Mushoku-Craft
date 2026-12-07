@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "V M",
+    "WFW",
+    "GVG"
+  ],
+  "key": {
+    "V": {
+      "item": "minecraft:white_wool"
+    },
+    "M": {
+      "item": "mushokucraft:medium_mana_crystal"
+    },
+    "W": {
+      "item": "minecraft:cyan_wool"
+    },
+    "F": {
+      "item": "minecraft:feather"
+    },
+    "G": {
+      "item": "minecraft:gold_ingot"
+    }
+  },
+  "result": {
+    "id": "mushokucraft:wind_archmage_chestplate",
+    "count": 1
+  }
+}

@@ -1,0 +1,27 @@
+{
+    "type":  "minecraft:crafting_shaped",
+    "category":  "equipment",
+    "pattern":  [
+                    " PA",
+                    " C ",
+                    "L  "
+                ],
+    "key":  {
+                "C":  {
+                          "item":  "mushokucraft:medium_mana_crystal"
+                      },
+                "L":  {
+                          "item":  "minecraft:gold_ingot"
+                      },
+                "P":  {
+                          "item":  "minecraft:blaze_powder"
+                      },
+                "A":  {
+                          "item":  "mushokucraft:apprentice_staff"
+                      }
+            },
+    "result":  {
+                   "id":  "mushokucraft:fire_adept_staff",
+                   "count":  1
+               }
+}

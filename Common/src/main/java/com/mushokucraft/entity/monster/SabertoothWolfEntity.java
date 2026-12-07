@@ -1,28 +1,35 @@
 package com.mushokucraft.entity.monster;
 
 import com.mushokucraft.init.ModEntities;
+import net.minecraft.core.BlockPos;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.*;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.AnimationState;
-import net.minecraft.world.damagesource.DamageSource;
+import software.bernie.geckolib.animatable.GeoEntity;
+import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
+import software.bernie.geckolib.animation.AnimatableManager;
+import software.bernie.geckolib.animation.AnimationController;
+import software.bernie.geckolib.animation.PlayState;
+import software.bernie.geckolib.animation.RawAnimation;
+import software.bernie.geckolib.util.GeckoLibUtil;
 
-public class SabertoothWolfEntity extends Monster {
-    public final AnimationState idleAnimationState = new AnimationState();
-    public final AnimationState walkAnimationState = new AnimationState();
-    public final AnimationState attackAnimationState = new AnimationState();
-    public final AnimationState damageAnimationState = new AnimationState();
-    public final AnimationState deathAnimationState = new AnimationState();
+public class SabertoothWolfEntity extends Monster implements GeoEntity {
+    private static final RawAnimation IDLE_ANIM = RawAnimation.begin().thenLoop("animation.sabertooth_wolf.idle");
+    private static final RawAnimation WALK_ANIM = RawAnimation.begin().thenLoop("animation.sabertooth_wolf.walk");
+    private static final RawAnimation ATTACK_ANIM = RawAnimation.begin().thenPlay("animation.sabertooth_wolf.attack");
+    private static final RawAnimation DEATH_ANIM = RawAnimation.begin().thenPlayAndHold("animation.sabertooth_wolf.death");
 
-    private int attackAnimationTimeout = 0;
-    private int damageAnimationTimeout = 0;
-    private int deathAnimationTimeout = 0;
+    private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
 
     public SabertoothWolfEntity(EntityType<? extends Monster> entityType, Level level) {
         super(entityType, level);
@@ -34,6 +41,16 @@ public class SabertoothWolfEntity extends Monster {
                 .add(Attributes.MOVEMENT_SPEED, 0.3D)
                 .add(Attributes.ATTACK_DAMAGE, 6.0D)
                 .add(Attributes.FOLLOW_RANGE, 32.0D);
+    }
+
+    public static boolean checkSabertoothSpawnRules(
+            EntityType<SabertoothWolfEntity> type,
+            ServerLevelAccessor level,
+            MobSpawnType spawnType,
+            BlockPos pos,
+            RandomSource random
+    ) {
+        return Monster.checkMonsterSpawnRules(type, level, spawnType, pos, random);
     }
 
     @Override
@@ -50,83 +67,39 @@ public class SabertoothWolfEntity extends Monster {
     }
 
     @Override
-    public void tick() {
-        super.tick();
-
-        if (this.level().isClientSide()) {
-            if (this.attackAnimationTimeout > 0) this.attackAnimationTimeout--;
-            if (this.damageAnimationTimeout > 0) this.damageAnimationTimeout--;
-            
+    public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
+        controllers.add(new AnimationController<>(this, "main", 5, event -> {
             if (this.isDeadOrDying()) {
-                if (this.deathAnimationTimeout <= 0) {
-                    this.deathAnimationTimeout = 12;
-                }
-                this.deathAnimationTimeout--;
+                return event.setAndContinue(DEATH_ANIM);
             }
+            if (event.isMoving()) {
+                return event.setAndContinue(WALK_ANIM);
+            }
+            return event.setAndContinue(IDLE_ANIM);
+        }));
 
-            setupAnimationStates();
-        } else {
-            if (this.attackAnimationTimeout > 0) this.attackAnimationTimeout--;
-            if (this.damageAnimationTimeout > 0) this.damageAnimationTimeout--;
-        }
-    }
-
-    private void setupAnimationStates() {
-        if (this.isDeadOrDying()) {
-            this.idleAnimationState.stop();
-            this.walkAnimationState.stop();
-            this.attackAnimationState.stop();
-            this.damageAnimationState.stop();
-            this.deathAnimationState.startIfStopped(this.tickCount);
-            return;
-        } else {
-            this.deathAnimationState.stop();
-        }
-
-        if (this.damageAnimationTimeout > 0) {
-            this.idleAnimationState.stop();
-            this.walkAnimationState.stop();
-            return;
-        } else {
-            this.damageAnimationState.stop();
-        }
-
-        if (this.attackAnimationTimeout > 0) {
-            this.idleAnimationState.stop();
-            this.walkAnimationState.stop();
-            return;
-        } else {
-            this.attackAnimationState.stop();
-        }
-
-        if (this.walkAnimation.speed() > 0.01F) {
-            this.walkAnimationState.startIfStopped(this.tickCount);
-            this.idleAnimationState.stop();
-        } else {
-            this.idleAnimationState.startIfStopped(this.tickCount);
-            this.walkAnimationState.stop();
-        }
+        controllers.add(new AnimationController<>(this, "attack", 0, event -> PlayState.STOP)
+                .triggerableAnim("attack", ATTACK_ANIM));
     }
 
     @Override
-    protected void updateWalkAnimation(float v) {
-        float f;
-        if (this.getPose() == net.minecraft.world.entity.Pose.STANDING) {
-            f = Math.min(v * 6.0F, 1.0F);
-        } else {
-            f = 0.0F;
+    public AnimatableInstanceCache getAnimatableInstanceCache() {
+        return this.cache;
+    }
+
+    @Override
+    public boolean doHurtTarget(Entity target) {
+        boolean hurt = super.doHurtTarget(target);
+        if (!this.level().isClientSide()) {
+            this.level().broadcastEntityEvent(this, (byte) 4);
         }
-        this.walkAnimation.update(f, 0.2F);
+        return hurt;
     }
 
     @Override
     public void handleEntityEvent(byte id) {
-        if (id == 4) { // Vanilla attack event
-            this.attackAnimationTimeout = 12;
-            this.attackAnimationState.start(this.tickCount);
-        } else if (id == 2) { // Vanilla hurt event
-            this.damageAnimationTimeout = 5;
-            this.damageAnimationState.start(this.tickCount);
+        if (id == 4) { // Attack animation event
+            this.triggerAnim("attack", "attack");
         }
         super.handleEntityEvent(id);
     }
@@ -134,7 +107,7 @@ public class SabertoothWolfEntity extends Monster {
     @Override
     protected void tickDeath() {
         this.deathTime++;
-        if (this.deathTime == 12) { // Death animation is 0.5833s (approx 12 ticks)
+        if (this.deathTime == 36) { // Death animation is 1.8s (36 ticks)
             if (!this.level().isClientSide()) {
                 DeadSabertoothWolfEntity deadWolf = new DeadSabertoothWolfEntity(ModEntities.DEAD_SABERTOOTH_WOLF.get(), this.level());
                 deadWolf.moveTo(this.getX(), this.getY(), this.getZ(), this.getYRot(), this.getXRot());

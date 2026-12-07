@@ -18,7 +18,29 @@ public record StartLearnSpellPacket(ResourceLocation spellId) implements CustomP
     }
 
     public void handle(net.minecraft.server.level.ServerPlayer player) {
+        if (!hasBookForSpell(player, this.spellId())) {
+            return;
+        }
         com.mushokucraft.magic.LearningManager.startLearning(player, this.spellId());
+    }
+
+    private static boolean hasBookForSpell(ServerPlayer player, ResourceLocation spellId) {
+        if (spellId == null) return false;
+        String path = spellId.getPath();
+        for (net.minecraft.world.InteractionHand hand : net.minecraft.world.InteractionHand.values()) {
+            net.minecraft.world.item.ItemStack stack = player.getItemInHand(hand);
+            if (stack.getItem() instanceof com.mushokucraft.item.MagicBookItem book) {
+                if (book.getSpellIds().contains(path)) {
+                    return true;
+                }
+            }
+            if (stack.getItem() instanceof com.mushokucraft.item.KingSpellScrollItem scroll) {
+                if (spellId.equals(scroll.getSpellId())) {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 }
 

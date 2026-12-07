@@ -54,7 +54,7 @@ public class CrystallizationCategory implements IRecipeCategory<CrystallizationC
     @Override
     public void setRecipe(IRecipeLayoutBuilder builder, CrystallizationCircleType.CrystallizationRecipe recipe, IFocusGroup focuses) {
         builder.addSlot(RecipeIngredientRole.INPUT, 15, 12)
-                .addItemStack(new ItemStack(recipe.input()))
+                .addItemStack(new ItemStack(recipe.input(), recipe.inputCount()))
                 .setBackground(this.slotDrawable, -1, -1);
 
         builder.addSlot(RecipeIngredientRole.OUTPUT, 85, 12)

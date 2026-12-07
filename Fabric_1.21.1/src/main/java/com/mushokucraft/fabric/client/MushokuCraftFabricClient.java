@@ -33,15 +33,27 @@ public class MushokuCraftFabricClient implements ClientModInitializer {
                 com.mushokucraft.init.ModItems.MODULAR_RAPIER.get()
         );
 
+        net.fabricmc.fabric.api.client.rendering.v1.ColorProviderRegistry.ITEM.register(
+                com.mushokucraft.client.render.ModItemColors::getElixirColor,
+                com.mushokucraft.init.ModItems.CUSTOM_ELIXIR.get()
+        );
+
         // Register magic circle block entity renderer on Fabric directly
         net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry.register(
                 com.mushokucraft.init.ModBlockEntities.MAGIC_CIRCLE_BE.get(),
                 com.mushokucraft.client.render.block.MagicCircleBlockEntityRenderer::new
+        );
+        net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry.register(
+                com.mushokucraft.init.ModBlockEntities.DUNGEON_SPAWN_MARKER_BE.get(),
+                com.mushokucraft.client.render.block.DungeonSpawnMarkerBlockEntityRenderer::new
         );
 
         // Register render types for special blocks
         BlockRenderLayerMap.INSTANCE.putBlock(ModBlocks.MAGIC_CIRCLE.get(), RenderType.cutout());
         BlockRenderLayerMap.INSTANCE.putBlock(ModBlocks.AIR_CUSHION.get(), RenderType.translucent());
         BlockRenderLayerMap.INSTANCE.putBlock(ModBlocks.BARRIER_WALL.get(), RenderType.translucent());
+        BlockRenderLayerMap.INSTANCE.putBlock(ModBlocks.DUNGEON_BARRIER_GATE.get(), RenderType.translucent());
+        BlockRenderLayerMap.INSTANCE.putBlock(ModBlocks.DUNGEON_FLOOR_PORTAL.get(), RenderType.cutout());
+        BlockRenderLayerMap.INSTANCE.putBlock(ModBlocks.DUNGEON_SPAWN_MARKER.get(), RenderType.translucent());
     }
 }

@@ -55,6 +55,18 @@ public class MagicProjectileRenderer extends EntityRenderer<AbstractMagicProject
             pPoseStack.translate(exactX - entityX, exactY - entityY, exactZ - entityZ);
             entityYRot = yRot;
             entityXRot = xRot;
+        } else if (pEntity.isCharging() && pEntity.getOwner() instanceof net.minecraft.world.entity.LivingEntity owner) {
+            double entityX = net.minecraft.util.Mth.lerp((double)pPartialTicks, pEntity.xo, pEntity.getX());
+            double entityY = net.minecraft.util.Mth.lerp((double)pPartialTicks, pEntity.yo, pEntity.getY());
+            double entityZ = net.minecraft.util.Mth.lerp((double)pPartialTicks, pEntity.zo, pEntity.getZ());
+
+            net.minecraft.world.phys.Vec3 ownerEye = owner.getEyePosition(pPartialTicks);
+            net.minecraft.world.phys.Vec3 ownerLook = owner.getViewVector(pPartialTicks);
+            net.minecraft.world.phys.Vec3 targetPos = ownerEye.add(ownerLook.scale(1.2)).subtract(0.0, 0.4, 0.0);
+
+            pPoseStack.translate(targetPos.x - entityX, targetPos.y - entityY, targetPos.z - entityZ);
+            entityYRot = owner.getViewYRot(pPartialTicks);
+            entityXRot = owner.getViewXRot(pPartialTicks);
         }
 
         pPoseStack.mulPose(Axis.YP.rotationDegrees(entityYRot + 90.0F));

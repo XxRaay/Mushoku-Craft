@@ -22,25 +22,33 @@ import java.util.List;
 public class CrystallizationCircleType implements MagicCircleType {
     public static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath("mushokucraft", "crystallization");
 
-    public record CrystallizationRecipe(Item input, Item output, float manaCost) {}
+    public record CrystallizationRecipe(Item input, int inputCount, Item output, float manaCost) {}
 
-    private static final CrystallizationRecipe[] RECIPES = new CrystallizationRecipe[] {
-            // Small crystal (50 mana): Amethyst Shard, Quartz
-            new CrystallizationRecipe(Items.AMETHYST_SHARD, ModItems.SMALL_MANA_CRYSTAL.get(), 50.0f),
-            new CrystallizationRecipe(Items.QUARTZ, ModItems.SMALL_MANA_CRYSTAL.get(), 50.0f),
+    private static volatile CrystallizationRecipe[] recipes;
 
-            // Medium crystal (150 mana): Amethyst Block, Lapis Lazuli, Lapis Block
-            new CrystallizationRecipe(Items.AMETHYST_BLOCK, ModItems.MEDIUM_MANA_CRYSTAL.get(), 150.0f),
-            new CrystallizationRecipe(Items.LAPIS_LAZULI, ModItems.MEDIUM_MANA_CRYSTAL.get(), 150.0f),
-            new CrystallizationRecipe(Items.LAPIS_BLOCK, ModItems.MEDIUM_MANA_CRYSTAL.get(), 150.0f),
+    private static CrystallizationRecipe[] getRecipesArray() {
+        CrystallizationRecipe[] local = recipes;
+        if (local == null) {
+            local = new CrystallizationRecipe[] {
+                    // Small crystal (100 mana): 4x Amethyst Shard, 4x Quartz
+                    new CrystallizationRecipe(Items.AMETHYST_SHARD, 4, ModItems.SMALL_MANA_CRYSTAL.get(), 100.0f),
+                    new CrystallizationRecipe(Items.QUARTZ, 4, ModItems.SMALL_MANA_CRYSTAL.get(), 100.0f),
 
-            // Large crystal (400 mana): Diamond, Emerald
-            new CrystallizationRecipe(Items.DIAMOND, ModItems.LARGE_MANA_CRYSTAL.get(), 400.0f),
-            new CrystallizationRecipe(Items.EMERALD, ModItems.LARGE_MANA_CRYSTAL.get(), 400.0f)
-    };
+                    // Medium crystal (300 mana): 2x Amethyst Block, 2x Lapis Block
+                    new CrystallizationRecipe(Items.AMETHYST_BLOCK, 2, ModItems.MEDIUM_MANA_CRYSTAL.get(), 300.0f),
+                    new CrystallizationRecipe(Items.LAPIS_BLOCK, 2, ModItems.MEDIUM_MANA_CRYSTAL.get(), 300.0f),
+
+                    // Large crystal (800 mana): 3x Diamond, 3x Emerald
+                    new CrystallizationRecipe(Items.DIAMOND, 3, ModItems.LARGE_MANA_CRYSTAL.get(), 800.0f),
+                    new CrystallizationRecipe(Items.EMERALD, 3, ModItems.LARGE_MANA_CRYSTAL.get(), 800.0f)
+            };
+            recipes = local;
+        }
+        return local;
+    }
 
     public static CrystallizationRecipe getRecipe(Item item) {
-        for (CrystallizationRecipe r : RECIPES) {
+        for (CrystallizationRecipe r : getRecipesArray()) {
             if (r.input() == item) {
                 return r;
             }
@@ -49,7 +57,7 @@ public class CrystallizationCircleType implements MagicCircleType {
     }
 
     public static List<CrystallizationRecipe> getAllRecipes() {
-        return List.of(RECIPES);
+        return List.of(getRecipesArray());
     }
 
     public static ItemEntity findTargetItemEntity(Level level, BlockPos pos, int size) {
@@ -59,8 +67,11 @@ public class CrystallizationCircleType implements MagicCircleType {
                 pos.getX() + 0.5 - halfSize, pos.getY(), pos.getZ() + 0.5 - halfSize,
                 pos.getX() + 0.5 + halfSize, pos.getY() + 0.8, pos.getZ() + 0.5 + halfSize
         );
-        List<ItemEntity> items = level.getEntitiesOfClass(ItemEntity.class, box,
-                e -> e.isAlive() && getRecipe(e.getItem().getItem()) != null);
+        List<ItemEntity> items = level.getEntitiesOfClass(ItemEntity.class, box, e -> {
+            if (!e.isAlive()) return false;
+            CrystallizationRecipe r = getRecipe(e.getItem().getItem());
+            return r != null && e.getItem().getCount() >= r.inputCount();
+        });
         if (items.isEmpty()) return null;
         return items.get(0);
     }
@@ -140,9 +151,10 @@ public class CrystallizationCircleType implements MagicCircleType {
         CrystallizationRecipe recipe = getRecipe(target.getItem().getItem());
         if (recipe == null) return false;
 
-        // Consume 1 unit of input
+        // Consume required input count
         ItemStack stack = target.getItem();
-        stack.shrink(1);
+        if (stack.getCount() < recipe.inputCount()) return false;
+        stack.shrink(recipe.inputCount());
         if (stack.isEmpty()) {
             target.discard();
         } else {

@@ -28,13 +28,29 @@ import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
 public class ClientPayloadHandler {
+    private static CameraType previousLearningCameraType = null;
+
+    public static void restoreLearningCamera() {
+        if (previousLearningCameraType != null) {
+            Minecraft.getInstance().options.setCameraType(previousLearningCameraType);
+            previousLearningCameraType = null;
+        }
+    }
+
     public static void handleCastStarted(CastStartedPacket packet) {
         ClientCastState.startCast(packet.spellId(), packet.castTimeTicks(), packet.fizzleTick(), false);
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player != null) {
+            triggerHeldBookCastAnimation(mc.player);
+            String anim = CombatInputHandler.resolveCastAnimation(mc.player, packet.spellId(), false);
+            CombatInputHandler.startPlayerAnimation(anim);
+        }
     }
 
     public static void handleCastEnded(CastEndedPacket packet) {
         if (packet.reason() == CastEndedPacket.REASON_SUCCESS) {
             ClientCastState.isCasting = false;
+            ClientCastState.isQteActive = false;
             ClientCastState.hasFizzled = false;
             ClientCastState.fadeOutTimer = 40;
             ClientCastState.stopAnimations();
@@ -47,19 +63,46 @@ public class ClientPayloadHandler {
 
     public static void handleLearnSpellSync(LearnSpellSyncPacket packet) {
         Minecraft mc = Minecraft.getInstance();
+        if (previousLearningCameraType == null) {
+            previousLearningCameraType = mc.options.getCameraType();
+        }
         mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
         if (mc.player != null) {
-            ItemStack itemInHand;
-            Item item;
             Spell spell = ModSpells.SPELLS.get(packet.spellId());
             if (spell != null) {
                 ClientCastState.startCast(spell.getId(), packet.castTimeTicks(), packet.fizzleTick(), true);
             }
-            if ((item = (itemInHand = mc.player.getMainHandItem()).getItem()) instanceof IMagicBook) {
-                IMagicBook book = (IMagicBook)item;
-                book.triggerCastAnimation((Player)mc.player, itemInHand);
+            triggerHeldBookCastAnimation(mc.player);
+            String anim = CombatInputHandler.resolveCastAnimation(mc.player, packet.spellId(), true);
+            CombatInputHandler.startPlayerAnimation(anim);
+        }
+    }
+
+    public static void handleSyncRemoteCast(com.mushokucraft.network.SyncRemoteCastPacket packet) {
+        com.mushokucraft.client.render.RemoteCastTracker.update(packet.playerUuid(), packet.spellId(), packet.totalTicks(), packet.active());
+    }
+
+    public static void triggerHeldBookCastAnimation(Player player) {
+        for (net.minecraft.world.InteractionHand hand : net.minecraft.world.InteractionHand.values()) {
+            ItemStack stack = player.getItemInHand(hand);
+            if (stack.getItem() instanceof IMagicBook book) {
+                book.triggerCastAnimation(player, stack);
+            } else if (stack.getItem() instanceof com.mushokucraft.staff.StaffItem staff) {
+                staff.triggerCastAnimation(player, stack);
             }
-            CombatInputHandler.startPlayerAnimation("waterball_cast");
+        }
+    }
+
+    public static void stopHeldBookCastAnimation(Player player) {
+        for (net.minecraft.world.InteractionHand hand : net.minecraft.world.InteractionHand.values()) {
+            ItemStack stack = player.getItemInHand(hand);
+            if (stack.getItem() instanceof com.mushokucraft.item.MagicBookItem animatable) {
+                long id = software.bernie.geckolib.animatable.GeoItem.getId(stack);
+                animatable.triggerAnim(player, id, "controller", "idle");
+            } else if (stack.getItem() instanceof com.mushokucraft.staff.StaffItem staff) {
+                long id = software.bernie.geckolib.animatable.GeoItem.getId(stack);
+                staff.triggerAnim(player, id, "controller", "idle");
+            }
         }
     }
 
@@ -75,14 +118,15 @@ public class ClientPayloadHandler {
             NetworkManager.sendToServer((CustomPacketPayload)new com.mushokucraft.network.QteResultPacket(1, ClientCastState.isLearningCast));
             return;
         }
-        ClientCastState.startQte(packet.keyLetter(), packet.speedModifier(), packet.targetSizeModifier(), packet.perfectMultiplier());
+        ClientCastState.startQte(packet.keyLetter(), packet.speedModifier(), packet.targetSizeModifier(), packet.perfectMultiplier(), packet.qteMode(), packet.dbdZoneStart());
     }
 
     public static void handleLearnSpellResult(LearnSpellResultPacket packet) {
         Minecraft mc = Minecraft.getInstance();
-        mc.options.setCameraType(CameraType.FIRST_PERSON);
+        restoreLearningCamera();
         if (packet.success()) {
             ClientCastState.isCasting = false;
+            ClientCastState.isQteActive = false;
             ClientCastState.hasFizzled = false;
             ClientCastState.fadeOutTimer = 40;
             ClientCastState.stopAnimations();
@@ -92,14 +136,20 @@ public class ClientPayloadHandler {
         if (mc.player != null) {
             if (packet.success()) {
                 PlayerMasteryData mastery = (PlayerMasteryData)PlayerMasteryProvider.get(mc.player);
-                float gain = packet.spellId().getPath().equals("air_cushion") ? 0.01f : 0.1f;
+                Spell spell = ModSpells.SPELLS.get(packet.spellId());
+                float gain = packet.spellId().getPath().equals("air_cushion")
+                        ? 0.01f
+                        : (spell != null && spell.getSchool() == com.mushokucraft.magic.MagicSchool.BARRIER
+                                ? com.mushokucraft.config.MushokuConfig.BARRIER_LEARNING_MASTERY_GAIN.get().floatValue()
+                                : 0.1f);
                 mastery.addSpellMastery(packet.spellId(), gain);
             } else {
-                ItemStack item = mc.player.getMainHandItem();
-                Item item2 = item.getItem();
-                if (item2 instanceof IMagicBook) {
-                    IMagicBook book = (IMagicBook)item2;
-                    book.openLearningScreen();
+                for (net.minecraft.world.InteractionHand hand : net.minecraft.world.InteractionHand.values()) {
+                    ItemStack item = mc.player.getItemInHand(hand);
+                    if (item.getItem() instanceof IMagicBook book) {
+                        book.openLearningScreen();
+                        break;
+                    }
                 }
             }
         }
@@ -161,5 +211,42 @@ public class ClientPayloadHandler {
 
     public static void handleTriggerParry(com.mushokucraft.network.TriggerParryPacket packet) {
         CombatInputHandler.playParryAnimation();
+    }
+
+    public static void handleSyncWaterGodDome(com.mushokucraft.network.SyncWaterGodDomePacket packet) {
+        com.mushokucraft.client.gui.WaterGodDomeOverlay.updateState(packet);
+        if (packet.active()) {
+            Minecraft mc = Minecraft.getInstance();
+            if (mc.player != null && !com.mushokucraft.client.render.WaterGodStanceTracker.isLocked()) {
+                com.mushokucraft.client.render.WaterGodStanceTracker.startStance(mc.player);
+                CombatInputHandler.startPlayerAnimation("water_god_stance");
+            }
+        } else {
+            com.mushokucraft.client.render.WaterGodStanceTracker.stopStance();
+        }
+    }
+
+    public static void handleDiscoverPlant(com.mushokucraft.network.DiscoverPlantPacket packet) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player != null) {
+            PlayerMasteryData data = PlayerMasteryProvider.get(mc.player);
+            if (data != null) {
+                data.setDiscoveredTraits(packet.plantId(), packet.traitsMask());
+            }
+        }
+    }
+
+    public static void handleStartBrewing(com.mushokucraft.network.StartBrewingPacket packet) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player != null) {
+            com.mushokucraft.alchemy.plant.HeatLevel[] values = com.mushokucraft.alchemy.plant.HeatLevel.values();
+            int idx = Math.max(0, Math.min(packet.heatOrdinal(), values.length - 1));
+            mc.setScreen(new com.mushokucraft.client.gui.CauldronBrewingScreen(packet.pos(), values[idx], packet.ingredients()));
+        }
+    }
+
+    public static void handleSyncCauldronState(com.mushokucraft.network.SyncCauldronStatePacket packet) {
+        com.mushokucraft.alchemy.cauldron.ClientCauldronState.update(
+                packet.pos(), packet.isRuined(), packet.isBrewed(), packet.color(), packet.remove(), packet.ingredients());
     }
 }

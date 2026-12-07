@@ -3,6 +3,7 @@ package com.mushokucraft.client.render.entity;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
+import com.mushokucraft.client.render.model.SandstormModel;
 import com.mushokucraft.magic.entity.SandstormEntity;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
@@ -17,9 +18,14 @@ public class SandstormRenderer extends EntityRenderer<SandstormEntity> {
             ResourceLocation.fromNamespaceAndPath("mushokucraft", "textures/entity/sandstorm_ground.png");
     private static final ResourceLocation VORTEX_TEXTURE =
             ResourceLocation.fromNamespaceAndPath("mushokucraft", "textures/entity/sandstorm_vortex.png");
+    private static final ResourceLocation MODEL_TEXTURE =
+            ResourceLocation.fromNamespaceAndPath("mushokucraft", "textures/entity/sandstorm.png");
+
+    private final SandstormModel model;
 
     public SandstormRenderer(EntityRendererProvider.Context context) {
         super(context);
+        this.model = new SandstormModel(context.bakeLayer(SandstormModel.LAYER_LOCATION));
     }
 
     @Override
@@ -82,6 +88,20 @@ public class SandstormRenderer extends EntityRenderer<SandstormEntity> {
                 r * 0.22F, 20.0F,
                 5.5F, 0.45F, ageInTicks,
                 255, 235, 160, 210);
+
+        // 3. 3D Blockbench Sandstorm Cyclone Crown & Swirling Debris Tiers (high overhead so caster's view stays clear)
+        poseStack.pushPose();
+        float xzScale = 10.0F + (charge - 1.0F) * 2.0F;
+        float yScale = 6.0F + (charge - 1.0F) * 1.0F;
+        poseStack.translate(0.0F, 12.0F, 0.0F);
+        poseStack.scale(xzScale, yScale, xzScale);
+        poseStack.mulPose(Axis.XP.rotationDegrees(180.0F));
+        poseStack.translate(0.0F, -1.5F, 0.0F);
+
+        this.model.setupAnim(entity, 0.0F, 0.0F, ageInTicks, 0.0F, 0.0F);
+        VertexConsumer modelConsumer = buffer.getBuffer(RenderType.entityTranslucent(MODEL_TEXTURE));
+        this.model.renderToBuffer(poseStack, modelConsumer, fullBright, OverlayTexture.NO_OVERLAY, 0xFFFFFFFF);
+        poseStack.popPose();
 
         poseStack.popPose();
         super.render(entity, entityYaw, partialTicks, poseStack, buffer, packedLight);

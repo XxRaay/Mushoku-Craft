@@ -53,6 +53,7 @@ public class ModGameEvents {
 
         PlayerEvent.PLAYER_QUIT.register(player -> {
             sleepingPlayers.remove(player.getUUID());
+            ManaProgressionManager.clearPlayer(player.getUUID());
         });
 
         TickEvent.PLAYER_POST.register(player -> {
@@ -85,7 +86,7 @@ public class ModGameEvents {
                     if (!player2.getInventory().add(toReturn)) {
                         player2.drop(toReturn, false);
                     }
-                    player2.displayClientMessage((Component)Component.literal((String)"\u00a7c\u0421\u0442\u0438\u043b\u044c \u0411\u043e\u0433\u0430 \u041c\u0435\u0447\u0430 \u043d\u0435 \u043f\u043e\u0437\u0432\u043e\u043b\u044f\u0435\u0442 \u0437\u0430\u043d\u0438\u043c\u0430\u0442\u044c \u0432\u0442\u043e\u0440\u0443\u044e \u0440\u0443\u043a\u0443!"), true);
+                    player2.displayClientMessage(Component.translatable("message.mushokucraft.sword_god_no_offhand"), true);
                 }
                 boolean syncNeeded = false;
                 if (com.mushokucraft.magic.AirCushionManager.tick(player2, data)) {
@@ -108,8 +109,10 @@ public class ModGameEvents {
                     if (ToukiManager.tick(player2, data)) {
                         syncNeeded = true;
                     }
+                    com.mushokucraft.staff.StaffHelper.tickHeldStaff(player2, data);
+                    com.mushokucraft.armor.ArmorHelper.tickEquippedArmor(player2);
                     float regenBonus = com.mushokucraft.accessory.AccessoryHelper.getManaRegenBonus(player2);
-                    if (data.getMana() < effectiveMax && (data.getManaRegenRate() > 0.0f || regenBonus > 0.0f)) {
+                    if (!com.mushokucraft.effect.ManaBurnoutEffect.preventsRegen(player2) && data.getMana() < effectiveMax && (data.getManaRegenRate() > 0.0f || regenBonus > 0.0f)) {
                         float effectiveRegenPerSec = MasteryCalculator.calculateManaRegenPerSecond(data.getManaRegenRate(), data.getMaxMana()) + regenBonus;
                         data.regenMana(effectiveRegenPerSec, effectiveMax);
                         syncNeeded = true;
@@ -126,24 +129,14 @@ public class ModGameEvents {
             if (entity.level().isClientSide) return EventResult.pass();
 
             if (entity instanceof ServerPlayer player) {
-                // 1. Archmage's Heart Lifeline
-                if (com.mushokucraft.accessory.AccessoryHelper.hasLifeline(player) && player.getHealth() <= amount) {
-                    PlayerMasteryData mastery = (PlayerMasteryData)PlayerMasteryProvider.get(player);
-                    if (mastery != null && mastery.getMana() >= 500.0f) {
-                        mastery.consumeMana(500.0f);
-                        player.setHealth(Math.max(4.0f, player.getMaxHealth() * 0.3f));
-                        player.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.REGENERATION, 160, 1));
-                        player.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.FIRE_RESISTANCE, 400, 0));
-                        player.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.DAMAGE_RESISTANCE, 80, 2));
-                        player.level().playSound(null, player.getX(), player.getY(), player.getZ(), net.minecraft.sounds.SoundEvents.TOTEM_USE, net.minecraft.sounds.SoundSource.PLAYERS, 1.0f, 1.0f);
-                        ((net.minecraft.server.level.ServerLevel)player.level()).sendParticles(net.minecraft.core.particles.ParticleTypes.TOTEM_OF_UNDYING, player.getX(), player.getY() + 1.0, player.getZ(), 35, 0.4, 0.5, 0.4, 0.2);
-                        player.displayClientMessage(Component.translatable("message.mushokucraft.lifeline_triggered"), true);
-                        ModGameEvents.syncMana(player, mastery);
-                        return EventResult.interruptFalse();
-                    }
+                if (com.mushokucraft.magic.entity.AegisWardEntity.absorbIncomingDamage(player, source, amount)) {
+                    return EventResult.interruptFalse();
+                }
+                if (com.mushokucraft.armor.ArmorHelper.handleLivingHurt(player, source, amount)) {
+                    return EventResult.interruptFalse();
                 }
 
-                // 2. Volcanic Sovereign Burn
+                // 1. Volcanic Sovereign Burn
                 if (com.mushokucraft.accessory.AccessoryHelper.hasVolcanicBurn(player)) {
                     if (source.getEntity() instanceof net.minecraft.world.entity.LivingEntity attacker && attacker != player) {
                         attacker.igniteForSeconds(6);
@@ -151,7 +144,7 @@ public class ModGameEvents {
                     }
                 }
 
-                // 3. Melee Cast Disruption (Swordsmen close-range superiority against chanting mages)
+                // 2. Melee Cast Disruption (Swordsmen close-range superiority against chanting mages)
                 if (com.mushokucraft.config.MushokuConfig.CAST_INTERRUPTION_ON_MELEE.get() && com.mushokucraft.magic.ServerCastManager.hasActiveCast(player.getUUID())) {
                     PlayerMasteryData mastery = (PlayerMasteryData)PlayerMasteryProvider.get(player);
                     boolean hasPoise = mastery != null && mastery.isToukiActive();
@@ -162,6 +155,26 @@ public class ModGameEvents {
                 }
             }
 
+            return EventResult.pass();
+        });
+
+        // Archmage's Heart Lifeline triggers on actual fatal death (after armor/protection/absorption)
+        dev.architectury.event.events.common.EntityEvent.LIVING_DEATH.register((entity, source) -> {
+            if (entity.level().isClientSide) return EventResult.pass();
+            if (entity instanceof ServerPlayer player && com.mushokucraft.accessory.AccessoryHelper.hasLifeline(player)) {
+                PlayerMasteryData mastery = PlayerMasteryProvider.get(player);
+                if (mastery != null && mastery.consumeMana(500.0f)) {
+                    player.setHealth(Math.max(4.0f, player.getMaxHealth() * 0.3f));
+                    player.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.REGENERATION, 160, 1));
+                    player.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.FIRE_RESISTANCE, 400, 0));
+                    player.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.DAMAGE_RESISTANCE, 80, 2));
+                    player.level().playSound(null, player.getX(), player.getY(), player.getZ(), net.minecraft.sounds.SoundEvents.TOTEM_USE, net.minecraft.sounds.SoundSource.PLAYERS, 1.0f, 1.0f);
+                    ((net.minecraft.server.level.ServerLevel) player.level()).sendParticles(net.minecraft.core.particles.ParticleTypes.TOTEM_OF_UNDYING, player.getX(), player.getY() + 1.0, player.getZ(), 35, 0.4, 0.5, 0.4, 0.2);
+                    player.displayClientMessage(Component.translatable("message.mushokucraft.lifeline_triggered"), true);
+                    ModGameEvents.syncMana(player, mastery);
+                    return EventResult.interruptFalse();
+                }
+            }
             return EventResult.pass();
         });
     }

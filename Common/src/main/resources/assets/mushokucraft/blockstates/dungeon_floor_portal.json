@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "active=false,variant=teleport": {
+      "model": "mushokucraft:block/dungeon_floor_portal_teleport_off"
+    },
+    "active=true,variant=teleport": {
+      "model": "mushokucraft:block/dungeon_floor_portal_teleport_on"
+    },
+    "active=false,variant=barrier": {
+      "model": "mushokucraft:block/dungeon_floor_portal_barrier_off"
+    },
+    "active=true,variant=barrier": {
+      "model": "mushokucraft:block/dungeon_floor_portal_barrier_on"
+    }
+  }
+}

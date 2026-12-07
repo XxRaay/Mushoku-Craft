@@ -3,12 +3,19 @@
   "package": "com.mushokucraft.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
-    "PlayerEntityMixin"
+    "PlayerEntityMixin",
+    "LevelMixin",
+    "ThrownEnderpearlMixin",
+    "LivingEntityMixin"
   ],
   "client": [
     "LivingEntityRendererMixin",
     "HumanoidArmorLayerMixin",
-    "PlayerRendererMixin"
+    "PlayerRendererMixin",
+    "ItemInHandLayerMixin",
+    "LevelRendererMixin",
+    "CreativeModeInventoryScreenMixin",
+    "AbstractContainerScreenMixin"
   ],
   "injectors": {
     "defaultRequire": 1

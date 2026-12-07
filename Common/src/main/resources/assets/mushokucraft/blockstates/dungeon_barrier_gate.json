@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "open=false,variant=teleport": {
+      "model": "mushokucraft:block/dungeon_barrier_gate_teleport"
+    },
+    "open=false,variant=barrier": {
+      "model": "mushokucraft:block/dungeon_barrier_gate_barrier"
+    },
+    "open=true,variant=teleport": {
+      "model": "mushokucraft:block/dungeon_barrier_gate_open"
+    },
+    "open=true,variant=barrier": {
+      "model": "mushokucraft:block/dungeon_barrier_gate_open"
+    }
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "type": "mushokucraft:teleportation_labyrinth",
+  "generator": {
+    "type": "minecraft:flat",
+    "settings": {
+      "biome": "mushokucraft:astral_labyrinth",
+      "features": false,
+      "lakes": false,
+      "layers": [
+        {
+          "block": "minecraft:air",
+          "height": 1
+        }
+      ],
+      "structure_overrides": []
+    }
+  }
+}

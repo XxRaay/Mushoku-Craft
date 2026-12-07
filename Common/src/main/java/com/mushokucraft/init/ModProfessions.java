@@ -137,6 +137,7 @@ public class ModProfessions {
             level4.add(new SimpleTrade(new ItemCost(Items.EMERALD, 24), Optional.of(new ItemCost(Items.BOOK, 1)), new ItemStack(ModItems.FIRE_MAGIC_BOOK.get(), 1), 1, 20, 0.05f));
             level4.add(new SimpleTrade(new ItemCost(Items.EMERALD, 24), Optional.of(new ItemCost(Items.BOOK, 1)), new ItemStack(ModItems.EARTH_MAGIC_BOOK.get(), 1), 1, 20, 0.05f));
             level4.add(new SimpleTrade(new ItemCost(Items.EMERALD, 24), Optional.of(new ItemCost(Items.BOOK, 1)), new ItemStack(ModItems.WIND_MAGIC_BOOK.get(), 1), 1, 20, 0.05f));
+            level4.add(new SimpleTrade(new ItemCost(Items.EMERALD, 26), Optional.of(new ItemCost(Items.BOOK, 1)), new ItemStack(ModItems.HEALING_MAGIC_BOOK.get(), 1), 1, 20, 0.05f));
             TradeRegistry.registerVillagerTrade(mageProf, 4, level4.toArray(new VillagerTrades.ItemListing[0]));
 
             // Level 5: Master - Ancient Manuscript & Relics (Very rare chance!)
@@ -145,6 +146,7 @@ public class ModProfessions {
             addTrade(level5, ModItems.SORCERER_BAND.get(), 1, 28, 2, 25, 0.05f);
             addTrade(level5, ModItems.MAGE_KNIGHT_AMULET.get(), 1, 28, 2, 25, 0.05f);
             level5.add(new SimpleTrade(new ItemCost(Items.EMERALD, 32), Optional.empty(), new ItemStack(ModItems.SWORD_GOD_SCROLL.get(), 1), 1, 30, 0.05f));
+            level5.add(new SimpleTrade(new ItemCost(Items.EMERALD, 32), Optional.empty(), new ItemStack(ModItems.NORTH_GOD_SCROLL.get(), 1), 1, 30, 0.05f));
             TradeRegistry.registerVillagerTrade(mageProf, 5, level5.toArray(new VillagerTrades.ItemListing[0]));
 
             // Wandering Trader trades:
@@ -153,7 +155,8 @@ public class ModProfessions {
                     new SimpleTrade(new ItemCost(Items.EMERALD, 28), Optional.of(new ItemCost(Items.BOOK, 1)), new ItemStack(ModItems.WATER_MAGIC_BOOK.get(), 1), 1, 10, 0.05f),
                     new SimpleTrade(new ItemCost(Items.EMERALD, 28), Optional.of(new ItemCost(Items.BOOK, 1)), new ItemStack(ModItems.FIRE_MAGIC_BOOK.get(), 1), 1, 10, 0.05f),
                     new SimpleTrade(new ItemCost(Items.EMERALD, 28), Optional.of(new ItemCost(Items.BOOK, 1)), new ItemStack(ModItems.EARTH_MAGIC_BOOK.get(), 1), 1, 10, 0.05f),
-                    new SimpleTrade(new ItemCost(Items.EMERALD, 28), Optional.of(new ItemCost(Items.BOOK, 1)), new ItemStack(ModItems.WIND_MAGIC_BOOK.get(), 1), 1, 10, 0.05f)
+                    new SimpleTrade(new ItemCost(Items.EMERALD, 28), Optional.of(new ItemCost(Items.BOOK, 1)), new ItemStack(ModItems.WIND_MAGIC_BOOK.get(), 1), 1, 10, 0.05f),
+                    new SimpleTrade(new ItemCost(Items.EMERALD, 30), Optional.of(new ItemCost(Items.BOOK, 1)), new ItemStack(ModItems.HEALING_MAGIC_BOOK.get(), 1), 1, 10, 0.05f)
             );
             TradeRegistry.registerTradeForWanderingTrader(false,
                     new SimpleTrade(new ItemCost(Items.EMERALD, 2), Optional.empty(), new ItemStack(ModItems.BLANK_CANVAS.get(), 3), 8, 1, 0.05f),

@@ -1,0 +1,195 @@
+{
+	"format_version": "1.8.0",
+	"animations": {
+		"idle": {
+			"loop": true,
+			"animation_length": 2.4,
+			"bones": {
+				"ribbon": {
+					"rotation": {
+						"0.0": {
+							"post": {
+								"vector": [
+									0,
+									0,
+									0
+								]
+							},
+							"lerp_mode": "catmullrom"
+						},
+						"0.5833": {
+							"post": {
+								"vector": [
+									-7,
+									0,
+									6
+								]
+							},
+							"lerp_mode": "catmullrom"
+						},
+						"1.7917": {
+							"post": {
+								"vector": [
+									5,
+									0,
+									-6
+								]
+							},
+							"lerp_mode": "catmullrom"
+						},
+						"2.4167": {
+							"post": {
+								"vector": [
+									0,
+									0,
+									0
+								]
+							},
+							"lerp_mode": "catmullrom"
+						}
+					}
+				},
+				"crystal": {
+					"rotation": {
+						"0.0": {
+							"vector": [
+								0,
+								0,
+								0
+							]
+						},
+						"1.2083": {
+							"vector": [
+								0,
+								-180,
+								0
+							]
+						},
+						"2.4167": {
+							"vector": [
+								0,
+								-360,
+								0
+							]
+						}
+					}
+				},
+				"vortex_ring": {
+					"rotation": {
+						"0.0": {
+							"vector": [
+								-10,
+								0,
+								0
+							]
+						},
+						"1.2083": {
+							"vector": [
+								-10,
+								180,
+								0
+							]
+						},
+						"2.4167": {
+							"vector": [
+								-10,
+								360,
+								0
+							]
+						}
+					}
+				}
+			}
+		},
+		"cast": {
+			"loop": true,
+			"animation_length": 1,
+			"bones": {
+				"ribbon": {
+					"rotation": {
+						"0.0": {
+							"post": {
+								"vector": [
+									-12,
+									0,
+									0
+								]
+							},
+							"lerp_mode": "catmullrom"
+						},
+						"0.5": {
+							"post": {
+								"vector": [
+									-28,
+									0,
+									10
+								]
+							},
+							"lerp_mode": "catmullrom"
+						},
+						"1.0": {
+							"post": {
+								"vector": [
+									-12,
+									0,
+									0
+								]
+							},
+							"lerp_mode": "catmullrom"
+						}
+					}
+				},
+				"crystal": {
+					"rotation": {
+						"0.0": {
+							"vector": [
+								0,
+								0,
+								0
+							]
+						},
+						"0.5": {
+							"vector": [
+								0,
+								-360,
+								0
+							]
+						},
+						"1.0": {
+							"vector": [
+								0,
+								-720,
+								0
+							]
+						}
+					}
+				},
+				"vortex_ring": {
+					"rotation": {
+						"0.0": {
+							"vector": [
+								-14,
+								0,
+								0
+							]
+						},
+						"0.5": {
+							"vector": [
+								-14,
+								360,
+								0
+							]
+						},
+						"1.0": {
+							"vector": [
+								-14,
+								720,
+								0
+							]
+						}
+					}
+				}
+			}
+		}
+	}
+}

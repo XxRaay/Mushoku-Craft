@@ -117,12 +117,54 @@ public class MagicCircleBlockEntity extends BlockEntity {
     private UUID boundPlayerUUID;
     private String boundPlayerName;
 
+    // Dungeon entrance / return circle flags
+    private boolean dungeonEntranceMode = false;
+    private boolean dungeonReturnMode = false;
+    private boolean dungeonProtected = false;
+    private long dungeonSeedOffset = 0L;
+
     // Client-side cached entity for 3D projection rendering
     private Entity clientRenderEntity;
     private String lastRenderEntityId;
 
     public MagicCircleBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.MAGIC_CIRCLE_BE.get(), pos, state);
+    }
+
+    public boolean isDungeonEntranceMode() {
+        return dungeonEntranceMode;
+    }
+
+    public void setDungeonEntranceMode(boolean dungeonEntranceMode) {
+        this.dungeonEntranceMode = dungeonEntranceMode;
+        this.setChanged();
+    }
+
+    public boolean isDungeonReturnMode() {
+        return dungeonReturnMode;
+    }
+
+    public void setDungeonReturnMode(boolean dungeonReturnMode) {
+        this.dungeonReturnMode = dungeonReturnMode;
+        this.setChanged();
+    }
+
+    public boolean isDungeonProtected() {
+        return dungeonProtected;
+    }
+
+    public void setDungeonProtected(boolean dungeonProtected) {
+        this.dungeonProtected = dungeonProtected;
+        this.setChanged();
+    }
+
+    public long getDungeonSeedOffset() {
+        return dungeonSeedOffset;
+    }
+
+    public void setDungeonSeedOffset(long dungeonSeedOffset) {
+        this.dungeonSeedOffset = dungeonSeedOffset;
+        this.setChanged();
     }
 
     @Nullable
@@ -598,6 +640,12 @@ public class MagicCircleBlockEntity extends BlockEntity {
                 yield 0.0f;
             }
             case "teleportation", "teleport" -> {
+                if (this.dungeonEntranceMode) {
+                    yield MushokuConfig.TELEPORT_DUNGEON_ENTRY_MANA.get().floatValue();
+                }
+                if (this.dungeonReturnMode) {
+                    yield MushokuConfig.TELEPORT_DUNGEON_ENTRY_MANA.get().floatValue() * 0.5f;
+                }
                 if (linkedPos != null) {
                     double dx = worldPosition.getX() - linkedPos.getX();
                     double dy = worldPosition.getY() - linkedPos.getY();
@@ -637,6 +685,28 @@ public class MagicCircleBlockEntity extends BlockEntity {
      * Triggers all active layers in this multi-layered circle simultaneously!
      */
     public boolean triggerAllLayers(ServerLevel level, BlockPos pos, @Nullable Player player) {
+        if (this.dungeonEntranceMode) {
+            boolean ok = com.mushokucraft.dungeon.DungeonManager.activateEntranceCircle(level, pos, this, player);
+            if (ok) {
+                this.currentMana = 0.0f;
+                this.triggerCooldown = 40;
+                this.setChanged();
+                level.sendBlockUpdated(pos, getBlockState(), getBlockState(), 3);
+                return true;
+            }
+            return false;
+        }
+        if (this.dungeonReturnMode) {
+            boolean ok = com.mushokucraft.dungeon.DungeonManager.activateReturnCircle(level, pos, this, player);
+            if (ok) {
+                this.currentMana = 0.0f;
+                this.triggerCooldown = 40;
+                this.setChanged();
+                level.sendBlockUpdated(pos, getBlockState(), getBlockState(), 3);
+                return true;
+            }
+            return false;
+        }
         List<MagicCircleType> instantTypes = new ArrayList<>();
         List<MagicCircleType> transitTypes = new ArrayList<>();
         List<MagicCircleType> persistentTypes = new ArrayList<>();
@@ -750,6 +820,8 @@ public class MagicCircleBlockEntity extends BlockEntity {
     }
 
     public boolean isDestinationValid(Level level) {
+        if (this.dungeonEntranceMode && this.linkedPos == null) return true;
+        if (this.dungeonReturnMode && this.linkedPos != null) return true;
         if (this.linkedPos == null) return false;
 
         ServerLevel targetLevel = null;
@@ -934,6 +1006,17 @@ public class MagicCircleBlockEntity extends BlockEntity {
             be.triggerCooldown--;
         }
 
+        // Ensure dungeon circles always receive the seed-matched Teleportation glyph
+        if ((be.dungeonEntranceMode || be.dungeonReturnMode) && (be.pattern == null || be.pattern.countFilled() == 0)) {
+            MagicCirclePattern pat = com.mushokucraft.magic.circle.MagicCirclePatterns.getPatternForSeed(((ServerLevel) level).getSeed(), TeleportCircleType.ID);
+            if (pat != null) {
+                be.pattern = pat;
+                be.circleTypeId = TeleportCircleType.ID;
+                be.setChanged();
+                level.sendBlockUpdated(pos, state, state, 3);
+            }
+        }
+
         // Auto-identify if not yet resolved
         if (be.circleTypeId == null && be.pattern != null && be.pattern.countFilled() > 0) {
             MagicCircleType type = MagicCircleRegistry.identify(level, be.pattern);
@@ -1007,7 +1090,7 @@ public class MagicCircleBlockEntity extends BlockEntity {
         boolean hasCrystallization = be.hasCircleType(CrystallizationCircleType.ID);
         boolean hasCreation = be.hasCircleType(MagicCreationCircleType.ID);
         boolean canInfuse = true;
-        if (isGate || hasTeleport) {
+        if (isGate || (hasTeleport && !be.dungeonEntranceMode && !be.dungeonReturnMode)) {
             if (be.linkedPos == null) canInfuse = false;
         }
         if (hasSummoning && !be.hasCapturedMob()) {
@@ -1066,7 +1149,7 @@ public class MagicCircleBlockEntity extends BlockEntity {
                     continue;
                 }
                 // If destination is not valid/broken for teleport or gate, reset link immediately!
-                if ((hasTeleport || isGate) && !be.isDestinationValid(level)) {
+                if (!be.dungeonEntranceMode && !be.dungeonReturnMode && (hasTeleport || isGate) && !be.isDestinationValid(level)) {
                     be.setLinked(null, null);
                     be.setCurrentMana(0.0f);
                     be.setChanged();
@@ -1209,6 +1292,11 @@ public class MagicCircleBlockEntity extends BlockEntity {
         if (this.boundPlayerName != null) {
             tag.putString("BoundPlayerName", this.boundPlayerName);
         }
+
+        tag.putBoolean("DungeonEntranceMode", this.dungeonEntranceMode);
+        tag.putBoolean("DungeonReturnMode", this.dungeonReturnMode);
+        tag.putBoolean("DungeonProtected", this.dungeonProtected);
+        tag.putLong("DungeonSeedOffset", this.dungeonSeedOffset);
     }
 
     @Override
@@ -1295,6 +1383,11 @@ public class MagicCircleBlockEntity extends BlockEntity {
         } else {
             this.boundPlayerName = null;
         }
+
+        this.dungeonEntranceMode = tag.getBoolean("DungeonEntranceMode");
+        this.dungeonReturnMode = tag.getBoolean("DungeonReturnMode");
+        this.dungeonProtected = tag.getBoolean("DungeonProtected");
+        this.dungeonSeedOffset = tag.getLong("DungeonSeedOffset");
     }
 
     @Override

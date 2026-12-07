@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "LLL",
+    "L K"
+  ],
+  "key": {
+    "L": {
+      "item": "mushokucraft:sabertooth_leather"
+    },
+    "K": {
+      "item": "mushokucraft:sabertooth_core"
+    }
+  },
+  "result": {
+    "id": "mushokucraft:sabertooth_duelist_helmet",
+    "count": 1
+  }
+}

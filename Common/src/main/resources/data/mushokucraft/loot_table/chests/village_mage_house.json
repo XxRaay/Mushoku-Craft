@@ -151,6 +151,11 @@
         },
         {
           "type": "minecraft:item",
+          "name": "mushokucraft:healing_magic_book",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
           "name": "mushokucraft:ancient_manuscript",
           "weight": 7
         }

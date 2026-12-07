@@ -1,6 +1,5 @@
 package com.mushokucraft.item;
 
-import com.mushokucraft.client.gui.AncientManuscriptScreen;
 import com.mushokucraft.data.PlayerMasteryData;
 import com.mushokucraft.data.PlayerMasteryProvider;
 import com.mushokucraft.init.ModItems;
@@ -21,6 +20,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -55,6 +55,21 @@ public class AncientManuscriptItem extends Item {
             if (parsed != null) return parsed;
         }
         return TeleportCircleType.ID;
+    }
+
+    @Override
+    public void inventoryTick(ItemStack stack, Level level, Entity entity, int slotId, boolean isSelected) {
+        if (!level.isClientSide()) {
+            CustomData customData = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY);
+            if (!customData.copyTag().contains("CircleType")) {
+                List<ResourceLocation> allIds = MagicCircleRegistry.getAllIdsSorted();
+                if (!allIds.isEmpty()) {
+                    ResourceLocation randomType = allIds.get(level.random.nextInt(allIds.size()));
+                    CustomData.update(DataComponents.CUSTOM_DATA, stack, tag ->
+                            tag.putString("CircleType", randomType.toString()));
+                }
+            }
+        }
     }
 
     @Override

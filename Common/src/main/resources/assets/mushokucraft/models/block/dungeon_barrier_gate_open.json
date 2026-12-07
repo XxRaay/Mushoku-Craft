@@ -1,0 +1,7 @@
+{
+  "render_type": "minecraft:translucent",
+  "textures": {
+    "particle": "mushokucraft:block/dungeon_barrier_gate_barrier"
+  },
+  "elements": []
+}

@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "bottom": "mushokucraft:block/teleport_labyrinth_stone",
+    "side": "mushokucraft:block/dungeon_seal_pedestal_teleport_side",
+    "top": "mushokucraft:block/dungeon_seal_pedestal_teleport_top_on"
+  }
+}

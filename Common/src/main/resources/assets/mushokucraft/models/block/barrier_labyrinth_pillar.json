@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "mushokucraft:block/barrier_labyrinth_pillar_top",
+    "side": "mushokucraft:block/barrier_labyrinth_pillar_side"
+  }
+}

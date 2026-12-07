@@ -10,12 +10,21 @@ import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class ModularAnvilBlock extends HorizontalDirectionalBlock {
     public static final MapCodec<ModularAnvilBlock> CODEC = simpleCodec(ModularAnvilBlock::new);
-    private static final VoxelShape X_AXIS_AABB = Block.box(2, 0, -9, 14, 16, 25);
-    private static final VoxelShape Z_AXIS_AABB = Block.box(-9, 0, 2, 25, 16, 14);
+    private static final VoxelShape X_AXIS_AABB = Shapes.or(
+            Block.box(1.75, 0, 1.25, 14.25, 3.5, 14.75),
+            Block.box(3.0, 3.5, 0.85, 13.0, 9.5, 15.15),
+            Block.box(3.3, 9.5, 0.4, 12.7, 15.5, 15.6)
+    );
+    private static final VoxelShape Z_AXIS_AABB = Shapes.or(
+            Block.box(1.25, 0, 1.75, 14.75, 3.5, 14.25),
+            Block.box(0.85, 3.5, 3.0, 15.15, 9.5, 13.0),
+            Block.box(0.4, 9.5, 3.3, 15.6, 15.5, 12.7)
+    );
 
     public ModularAnvilBlock(Properties properties) {
         super(properties);
@@ -54,7 +63,7 @@ public class ModularAnvilBlock extends HorizontalDirectionalBlock {
 
                 @Override
                 public net.minecraft.world.inventory.AbstractContainerMenu createMenu(int id, net.minecraft.world.entity.player.Inventory inventory, net.minecraft.world.entity.player.Player player) {
-                    return new com.mushokucraft.crafting.ModularAnvilMenu(id, inventory);
+                    return new com.mushokucraft.crafting.ModularAnvilMenu(id, inventory, net.minecraft.world.inventory.ContainerLevelAccess.create(level, pos));
                 }
             });
         }

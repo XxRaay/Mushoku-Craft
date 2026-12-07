@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "mushokucraft:block/teleport_labyrinth_runic_lamp"
+  }
+}

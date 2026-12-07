@@ -89,8 +89,10 @@ public class AirCushionManager {
                     BlockPos posSpawn = center.offset(dx, 0, dz);
                     BlockState stateSpawn = level.getBlockState(posSpawn);
                     
-                    // Replace empty space or reset timer for existing cushion
-                    if (stateSpawn.canBeReplaced() && !stateSpawn.is(ModBlocks.AIR_CUSHION.get())) {
+                    // Replace empty space or reset timer for existing cushion (preserve dungeon water channels)
+                    boolean inDungeon = com.mushokucraft.dungeon.DungeonProtectionHandler.isProtectedDungeonPos(level, posSpawn);
+                    boolean replaceable = inDungeon ? stateSpawn.isAir() : stateSpawn.canBeReplaced();
+                    if (replaceable && !stateSpawn.is(ModBlocks.AIR_CUSHION.get())) {
                         level.setBlock(posSpawn, ModBlocks.AIR_CUSHION.get().defaultBlockState(), 3);
                         if (level.getBlockEntity(posSpawn) instanceof com.mushokucraft.block.entity.AirCushionBlockEntity cushion) {
                             cushion.setOwner(player.getUUID());

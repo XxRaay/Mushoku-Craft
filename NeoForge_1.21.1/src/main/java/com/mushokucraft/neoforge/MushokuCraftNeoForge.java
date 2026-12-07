@@ -1,12 +1,6 @@
 package com.mushokucraft.neoforge;
 
 import com.mushokucraft.MushokuCraftCommon;
-import com.mushokucraft.client.input.CombatInputHandler;
-import com.mushokucraft.client.input.MenuInputHandler;
-import com.mushokucraft.client.input.ModKeybindings;
-import com.mushokucraft.client.input.QteInputHandler;
-import com.mushokucraft.client.ModClientSetup;
-import com.mushokucraft.event.ModClientEvents;
 
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
@@ -26,13 +20,7 @@ public class MushokuCraftNeoForge {
         modEventBus.addListener(this::registerCapabilities);
         
         if (FMLEnvironment.dist == Dist.CLIENT) {
-            ModClientEvents.register();
-            ModClientSetup.register();
-            
-            CombatInputHandler.register();
-            MenuInputHandler.register();
-            QteInputHandler.register();
-            ModKeybindings.register();
+            NeoForgeClientInit.init(modContainer);
         }
     }
 

@@ -90,9 +90,15 @@ public class AdminCommandService {
         ServerLevel level = source.getLevel();
         ResourceLocation location;
         if (structureName.contains(":")) {
-            location = ResourceLocation.parse(structureName);
+            location = ResourceLocation.tryParse(structureName);
+            if (location == null) {
+                source.sendFailure(Component.literal("§c[MushokuCraft] Invalid structure id: " + structureName));
+                return 0;
+            }
         } else if ("mage_house".equalsIgnoreCase(structureName)) {
             location = ResourceLocation.fromNamespaceAndPath(MushokuCraftCommon.MOD_ID, "village/houses/mage_house");
+        } else if (structureName.toLowerCase().startsWith("mage_house_")) {
+            location = ResourceLocation.fromNamespaceAndPath(MushokuCraftCommon.MOD_ID, "village/houses/" + structureName.toLowerCase());
         } else {
             location = ResourceLocation.fromNamespaceAndPath(MushokuCraftCommon.MOD_ID, structureName);
         }

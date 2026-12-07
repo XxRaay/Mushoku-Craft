@@ -1,0 +1,270 @@
+{
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "rolls": {
+        "type": "minecraft:uniform",
+        "min": 4.0,
+        "max": 7.0
+      },
+      "bonus_rolls": 0.0,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "mushokucraft:small_mana_crystal",
+          "weight": 12,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1.0,
+                "max": 3.0
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mushokucraft:medium_mana_crystal",
+          "weight": 5
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mushokucraft:blank_canvas",
+          "weight": 8,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1.0,
+                "max": 3.0
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:emerald",
+          "weight": 8,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 2.0,
+                "max": 6.0
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:diamond",
+          "weight": 5,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1.0,
+                "max": 3.0
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:iron_ingot",
+          "weight": 10,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 3.0,
+                "max": 8.0
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:gold_ingot",
+          "weight": 8,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 2.0,
+                "max": 6.0
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:amethyst_shard",
+          "weight": 7,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 2.0,
+                "max": 6.0
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:golden_apple",
+          "weight": 4,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1.0,
+                "max": 2.0
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:cooked_beef",
+          "weight": 8,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 3.0,
+                "max": 7.0
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "rolls": {
+        "type": "minecraft:uniform",
+        "min": 1.0,
+        "max": 2.0
+      },
+      "bonus_rolls": 0.0,
+      "entries": [
+        {
+          "type": "minecraft:empty",
+          "weight": 35
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mushokucraft:water_magic_book",
+          "weight": 7
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mushokucraft:fire_magic_book",
+          "weight": 7
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mushokucraft:earth_magic_book",
+          "weight": 7
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mushokucraft:wind_magic_book",
+          "weight": 7
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mushokucraft:healing_magic_book",
+          "weight": 6
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mushokucraft:ancient_manuscript",
+          "weight": 10,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "minecraft:custom_data": {
+                  "CircleType": "mushokucraft:teleportation"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mushokucraft:ancient_manuscript",
+          "weight": 6,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "minecraft:custom_data": {
+                  "CircleType": "mushokucraft:sanctuary"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mushokucraft:apprentice_ring",
+          "weight": 6
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mushokucraft:mana_copper_ring",
+          "weight": 6
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mushokucraft:mana_silver_ring",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mushokucraft:pyromancer_spark_charm",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mushokucraft:aquamancer_drop_pendant",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mushokucraft:zephyr_feather_charm",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mushokucraft:geomancer_stone_ring",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mushokucraft:swordsman_leather_belt",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mushokucraft:apprentice_staff",
+          "weight": 5
+        }
+      ]
+    }
+  ],
+  "random_sequence": "mushokucraft:chests/teleport_floor_1"
+}

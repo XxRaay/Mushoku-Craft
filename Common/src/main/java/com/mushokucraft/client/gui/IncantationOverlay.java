@@ -44,8 +44,7 @@ public class IncantationOverlay {
 
         float progress = 1.0f;
         if (ClientCastState.isCasting) {
-            float currentTicks = ClientCastState.elapsedTicks + partialTick;
-            progress = ClientCastState.totalTicks > 0 ? currentTicks / ClientCastState.totalTicks : 1.0f;
+            progress = ClientCastState.getCastProgress(partialTick);
         } else if (ClientCastState.hasFizzled) {
             progress = ClientCastState.totalTicks > 0 ? (float) ClientCastState.fizzleTick / ClientCastState.totalTicks : 0.0f;
         }

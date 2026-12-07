@@ -1,0 +1,14 @@
+{
+  "placement": {
+    "type": "minecraft:random_spread",
+    "salt": 942105671,
+    "separation": 48,
+    "spacing": 80
+  },
+  "structures": [
+    {
+      "structure": "mushokucraft:barrier_labyrinth",
+      "weight": 1
+    }
+  ]
+}

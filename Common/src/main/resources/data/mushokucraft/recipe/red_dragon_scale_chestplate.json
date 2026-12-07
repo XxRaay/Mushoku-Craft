@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "S S",
+    "SCS",
+    "SDS"
+  ],
+  "key": {
+    "S": {
+      "item": "mushokucraft:red_dragon_scale"
+    },
+    "C": {
+      "item": "mushokucraft:red_dragon_core"
+    },
+    "D": {
+      "item": "minecraft:netherite_ingot"
+    }
+  },
+  "result": {
+    "id": "mushokucraft:red_dragon_scale_chestplate",
+    "count": 1
+  }
+}

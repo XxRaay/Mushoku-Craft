@@ -17,9 +17,13 @@ import dev.architectury.event.EventResult;
 
 public class ModClientEvents {
     public static void register() {
+        PlayerInteractionBlocker.setClientBusySupplier(() ->
+                com.mushokucraft.client.input.ClientCastState.isCasting
+                        || com.mushokucraft.client.input.CombatInputHandler.isCharging());
         ClientTickEvent.CLIENT_POST.register(mc -> {
             ManaHudManager.tick();
             if (mc.level != null && !mc.isPaused()) {
+                com.mushokucraft.alchemy.cauldron.ClientCauldronState.clientTick(mc);
                 for (Player player : mc.level.players()) {
                     PlayerMasteryData mastery = (PlayerMasteryData)PlayerMasteryProvider.get(player);
                     if (mastery == null) continue;

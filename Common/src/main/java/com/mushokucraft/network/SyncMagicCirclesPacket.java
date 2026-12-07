@@ -24,5 +24,6 @@ public record SyncMagicCirclesPacket(long worldSeed, int teleportPatternIndex) i
 
     public void handleClient() {
         ClientMagicCircleState.setClientWorldInfo(this.worldSeed, this.teleportPatternIndex);
+        com.mushokucraft.alchemy.ClientAlchemyState.setClientSeed(this.worldSeed);
     }
 }

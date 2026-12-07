@@ -25,33 +25,82 @@ public class StonePillarModel extends EntityModel<StonePillarEntity> {
     }
 
     public static LayerDefinition createBodyLayer() {
-        MeshDefinition mesh = new MeshDefinition();
-        PartDefinition root = mesh.getRoot();
+        MeshDefinition meshdefinition = new MeshDefinition();
+        PartDefinition partdefinition = meshdefinition.getRoot();
 
-        // Monolithic pillar: base, main column, capital, and rugged top crown
-        PartDefinition p = root.addOrReplaceChild("pillar", CubeListBuilder.create(), PartPose.offset(0.0F, 24.0F, 0.0F));
+        PartDefinition pillar = partdefinition.addOrReplaceChild("pillar", CubeListBuilder.create(), PartPose.offset(0.0F, 24.0F, 0.0F));
 
-        // Pediment Base: 24x16x24 (1.5 blocks wide)
-        p.addOrReplaceChild("pediment", CubeListBuilder.create().texOffs(0, 0)
-                .addBox(-12.0F, -16.0F, -12.0F, 24.0F, 16.0F, 24.0F, new CubeDeformation(0.0F)), PartPose.ZERO);
+        PartDefinition buttresses = pillar.addOrReplaceChild("buttresses", CubeListBuilder.create()
+                        .texOffs(0, 136).addBox(-12.0F, -16.0F, -12.0F, 24.0F, 16.0F, 24.0F, new CubeDeformation(0.0F)),
+                PartPose.offset(0.0F, 0.0F, 0.0F));
 
-        // Lower Column: 18x48x18
-        p.addOrReplaceChild("lower_shaft", CubeListBuilder.create().texOffs(0, 40)
-                .addBox(-9.0F, -64.0F, -9.0F, 18.0F, 48.0F, 18.0F, new CubeDeformation(0.0F)), PartPose.ZERO);
+        buttresses.addOrReplaceChild("slab_sw_r1", CubeListBuilder.create().texOffs(0, 272).addBox(-3.0F, -18.0F, -3.0F, 6.0F, 18.0F, 6.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(11.0F, 0.0F, 11.0F, -0.2793F, 0.0F, 0.2793F));
+        buttresses.addOrReplaceChild("slab_se_r1", CubeListBuilder.create().texOffs(212, 244).addBox(-3.0F, -18.0F, -3.0F, 6.0F, 18.0F, 6.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(-11.0F, 0.0F, 11.0F, -0.2793F, 0.0F, -0.2793F));
+        buttresses.addOrReplaceChild("slab_nw_r1", CubeListBuilder.create().texOffs(187, 244).addBox(-3.0F, -18.0F, -3.0F, 6.0F, 18.0F, 6.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(11.0F, 0.0F, -11.0F, 0.2793F, 0.0F, 0.2793F));
+        buttresses.addOrReplaceChild("slab_ne_r1", CubeListBuilder.create().texOffs(162, 244).addBox(-3.0F, -18.0F, -3.0F, 6.0F, 18.0F, 6.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(-11.0F, 0.0F, -11.0F, 0.2793F, 0.0F, -0.2793F));
+        buttresses.addOrReplaceChild("buttress_w_r1", CubeListBuilder.create().texOffs(191, 177).addBox(-3.0F, -24.0F, -4.0F, 6.0F, 24.0F, 8.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(12.0F, 0.0F, 0.0F, 0.0F, 0.0F, -0.2443F));
+        buttresses.addOrReplaceChild("buttress_e_r1", CubeListBuilder.create().texOffs(162, 177).addBox(-3.0F, -24.0F, -4.0F, 6.0F, 24.0F, 8.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(-12.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.2443F));
+        buttresses.addOrReplaceChild("buttress_s_r1", CubeListBuilder.create().texOffs(98, 212).addBox(-4.0F, -24.0F, -3.0F, 8.0F, 24.0F, 6.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.0F, 0.0F, 12.0F, 0.2443F, 0.0F, 0.0F));
+        buttresses.addOrReplaceChild("buttress_n_r1", CubeListBuilder.create().texOffs(69, 212).addBox(-4.0F, -24.0F, -3.0F, 8.0F, 24.0F, 6.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.0F, 0.0F, -12.0F, -0.2443F, 0.0F, 0.0F));
+        buttresses.addOrReplaceChild("pediment_diag_r1", CubeListBuilder.create().texOffs(97, 136).addBox(-11.0F, -7.0F, -11.0F, 22.0F, 14.0F, 22.0F, new CubeDeformation(0.2F)), PartPose.offsetAndRotation(0.0F, -7.0F, 0.0F, 0.0F, -0.7854F, 0.0F));
 
-        // Mid-Capital Belt: 21x12x21
-        p.addOrReplaceChild("mid_belt", CubeListBuilder.create().texOffs(0, 0)
-                .addBox(-10.5F, -76.0F, -10.5F, 21.0F, 12.0F, 21.0F, new CubeDeformation(0.0F)), PartPose.ZERO);
+        PartDefinition lowerColumn = pillar.addOrReplaceChild("lower_column", CubeListBuilder.create()
+                        .texOffs(122, 0).addBox(-9.0F, -64.0F, -9.0F, 18.0F, 48.0F, 18.0F, new CubeDeformation(0.0F))
+                        .texOffs(99, 73).addBox(-2.5F, -63.0F, -11.0F, 5.0F, 46.0F, 3.0F, new CubeDeformation(0.0F))
+                        .texOffs(116, 73).addBox(-2.5F, -63.0F, 8.0F, 5.0F, 46.0F, 3.0F, new CubeDeformation(0.0F))
+                        .texOffs(65, 73).addBox(-11.0F, -63.0F, -2.5F, 3.0F, 46.0F, 5.0F, new CubeDeformation(0.0F))
+                        .texOffs(82, 73).addBox(8.0F, -63.0F, -2.5F, 3.0F, 46.0F, 5.0F, new CubeDeformation(0.0F)),
+                PartPose.offset(0.0F, 0.0F, 0.0F));
 
-        // Upper Column: 16x56x16
-        p.addOrReplaceChild("upper_shaft", CubeListBuilder.create().texOffs(64, 40)
-                .addBox(-8.0F, -132.0F, -8.0F, 16.0F, 56.0F, 16.0F, new CubeDeformation(0.0F)), PartPose.ZERO);
+        lowerColumn.addOrReplaceChild("lower_vein_sw_glow_r1", CubeListBuilder.create().texOffs(200, 73).addBox(-1.0F, -20.0F, -1.0F, 2.0F, 40.0F, 2.0F, new CubeDeformation(0.15F)), PartPose.offsetAndRotation(8.8F, -40.0F, 8.8F, 0.0F, -0.7854F, 0.0F));
+        lowerColumn.addOrReplaceChild("lower_vein_se_glow_r1", CubeListBuilder.create().texOffs(187, 73).addBox(-1.0F, -20.0F, -1.0F, 2.0F, 40.0F, 2.0F, new CubeDeformation(0.15F)), PartPose.offsetAndRotation(-8.8F, -40.0F, 8.8F, 0.0F, -0.7854F, 0.0F));
+        lowerColumn.addOrReplaceChild("lower_vein_nw_glow_r1", CubeListBuilder.create().texOffs(174, 73).addBox(-1.0F, -20.0F, -1.0F, 2.0F, 40.0F, 2.0F, new CubeDeformation(0.15F)), PartPose.offsetAndRotation(8.8F, -40.0F, -8.8F, 0.0F, -0.7854F, 0.0F));
+        lowerColumn.addOrReplaceChild("lower_vein_ne_glow_r1", CubeListBuilder.create().texOffs(161, 73).addBox(-1.0F, -20.0F, -1.0F, 2.0F, 40.0F, 2.0F, new CubeDeformation(0.15F)), PartPose.offsetAndRotation(-8.8F, -40.0F, -8.8F, 0.0F, -0.7854F, 0.0F));
+        lowerColumn.addOrReplaceChild("lower_diag_r1", CubeListBuilder.create().texOffs(0, 73).addBox(-8.0F, -23.0F, -8.0F, 16.0F, 46.0F, 16.0F, new CubeDeformation(0.3F)), PartPose.offsetAndRotation(0.0F, -40.0F, 0.0F, 0.0F, -0.7854F, 0.0F));
 
-        // Cragged Monolith Top: 18x20x18
-        p.addOrReplaceChild("top_crown", CubeListBuilder.create().texOffs(0, 0)
-                .addBox(-9.0F, -152.0F, -9.0F, 18.0F, 20.0F, 18.0F, new CubeDeformation(0.0F)), PartPose.ZERO);
+        PartDefinition runeBelt = pillar.addOrReplaceChild("rune_belt", CubeListBuilder.create()
+                        .texOffs(0, 177).addBox(-11.0F, -6.0F, -11.0F, 22.0F, 12.0F, 22.0F, new CubeDeformation(0.0F))
+                        .texOffs(127, 212).addBox(-12.0F, -7.5F, -12.0F, 24.0F, 3.0F, 24.0F, new CubeDeformation(0.1F))
+                        .texOffs(0, 244).addBox(-12.0F, 4.5F, -12.0F, 24.0F, 3.0F, 24.0F, new CubeDeformation(0.1F))
+                        .texOffs(219, 297).addBox(-3.0F, -3.0F, -12.2F, 6.0F, 6.0F, 1.0F, new CubeDeformation(0.15F))
+                        .texOffs(234, 297).addBox(-3.0F, -3.0F, 11.2F, 6.0F, 6.0F, 1.0F, new CubeDeformation(0.15F))
+                        .texOffs(137, 297).addBox(-12.2F, -3.0F, -3.0F, 1.0F, 6.0F, 6.0F, new CubeDeformation(0.15F))
+                        .texOffs(152, 297).addBox(11.2F, -3.0F, -3.0F, 1.0F, 6.0F, 6.0F, new CubeDeformation(0.15F)),
+                PartPose.offset(0.0F, -71.0F, 0.0F));
 
-        return LayerDefinition.create(mesh, 128, 128);
+        runeBelt.addOrReplaceChild("belt_diag_r1", CubeListBuilder.create().texOffs(97, 244).addBox(-8.0F, -5.0F, -8.0F, 16.0F, 10.0F, 16.0F, new CubeDeformation(0.2F)), PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, 0.0F, -0.7854F, 0.0F));
+
+        PartDefinition upperColumn = pillar.addOrReplaceChild("upper_column", CubeListBuilder.create()
+                        .texOffs(0, 0).addBox(-8.0F, -134.0F, -8.0F, 16.0F, 56.0F, 16.0F, new CubeDeformation(0.0F))
+                        .texOffs(25, 272).addBox(-9.5F, -94.5F, -9.5F, 19.0F, 5.0F, 19.0F, new CubeDeformation(0.15F))
+                        .texOffs(183, 272).addBox(-9.0F, -126.0F, -9.0F, 18.0F, 4.0F, 18.0F, new CubeDeformation(0.15F))
+                        .texOffs(147, 73).addBox(-1.0F, -129.0F, -10.2F, 2.0F, 46.0F, 1.0F, new CubeDeformation(0.15F))
+                        .texOffs(154, 73).addBox(-1.0F, -129.0F, 9.2F, 2.0F, 46.0F, 1.0F, new CubeDeformation(0.15F))
+                        .texOffs(133, 73).addBox(-10.2F, -129.0F, -1.0F, 1.0F, 46.0F, 2.0F, new CubeDeformation(0.15F))
+                        .texOffs(140, 73).addBox(9.2F, -129.0F, -1.0F, 1.0F, 46.0F, 2.0F, new CubeDeformation(0.15F)),
+                PartPose.offset(0.0F, 0.0F, 0.0F));
+
+        upperColumn.addOrReplaceChild("strata_mid_r1", CubeListBuilder.create()
+                        .texOffs(0, 297).addBox(-8.5F, -2.0F, -8.5F, 17.0F, 4.0F, 17.0F, new CubeDeformation(0.2F))
+                        .texOffs(65, 0).addBox(-7.0F, -23.0F, -7.0F, 14.0F, 54.0F, 14.0F, new CubeDeformation(0.3F)),
+                PartPose.offsetAndRotation(0.0F, -110.0F, 0.0F, 0.0F, -0.7854F, 0.0F));
+
+        PartDefinition crown = pillar.addOrReplaceChild("crown", CubeListBuilder.create()
+                        .texOffs(89, 177).addBox(-9.0F, -8.0F, -9.0F, 18.0F, 16.0F, 18.0F, new CubeDeformation(0.0F))
+                        .texOffs(102, 272).addBox(-10.0F, -10.0F, -10.0F, 20.0F, 4.0F, 20.0F, new CubeDeformation(0.0F))
+                        .texOffs(193, 297).addBox(-2.0F, -5.0F, -10.5F, 4.0F, 6.0F, 2.0F, new CubeDeformation(0.1F))
+                        .texOffs(206, 297).addBox(-2.0F, -5.0F, 8.5F, 4.0F, 6.0F, 2.0F, new CubeDeformation(0.1F))
+                        .texOffs(167, 297).addBox(-10.5F, -5.0F, -2.0F, 2.0F, 6.0F, 4.0F, new CubeDeformation(0.1F))
+                        .texOffs(180, 297).addBox(8.5F, -5.0F, -2.0F, 2.0F, 6.0F, 4.0F, new CubeDeformation(0.1F)),
+                PartPose.offset(0.0F, -142.0F, 0.0F));
+
+        crown.addOrReplaceChild("tooth_sw_r1", CubeListBuilder.create().texOffs(120, 297).addBox(-2.0F, -9.0F, -2.0F, 4.0F, 10.0F, 4.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(9.0F, -5.0F, 9.0F, -0.2094F, 0.0F, 0.2094F));
+        crown.addOrReplaceChild("tooth_se_r1", CubeListBuilder.create().texOffs(103, 297).addBox(-2.0F, -9.0F, -2.0F, 4.0F, 10.0F, 4.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(-9.0F, -5.0F, 9.0F, -0.2094F, 0.0F, -0.2094F));
+        crown.addOrReplaceChild("tooth_nw_r1", CubeListBuilder.create().texOffs(86, 297).addBox(-2.0F, -9.0F, -2.0F, 4.0F, 10.0F, 4.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(9.0F, -5.0F, -9.0F, 0.2094F, 0.0F, 0.2094F));
+        crown.addOrReplaceChild("tooth_ne_r1", CubeListBuilder.create().texOffs(69, 297).addBox(-2.0F, -9.0F, -2.0F, 4.0F, 10.0F, 4.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(-9.0F, -5.0F, -9.0F, 0.2094F, 0.0F, -0.2094F));
+        crown.addOrReplaceChild("crown_diag_r1", CubeListBuilder.create().texOffs(0, 212).addBox(-8.5F, -7.0F, -8.5F, 17.0F, 14.0F, 17.0F, new CubeDeformation(0.1F)), PartPose.offsetAndRotation(0.0F, 1.0F, 0.0F, 0.0F, -0.7854F, 0.0F));
+
+        return LayerDefinition.create(meshdefinition, 256, 512);
     }
 
     @Override
@@ -60,10 +109,8 @@ public class StonePillarModel extends EntityModel<StonePillarEntity> {
         if (entity.isErupting()) {
             int ticks = entity.getEruptionTicks();
             if (ticks < 6) {
-                // Explosive surge upward
                 eruptionProgress = (float) Math.sin((ticks / 6.0F) * (Math.PI / 2.0));
             } else if (ticks > 72) {
-                // Shaking and sinking crumbling
                 float crumble = (ticks - 72) / 8.0F;
                 eruptionProgress = Math.max(0.0F, 1.0F - crumble);
                 this.pillar.xRot = (float) Math.sin(ticks * 2.0) * 0.03F;
@@ -73,10 +120,10 @@ public class StonePillarModel extends EntityModel<StonePillarEntity> {
                 this.pillar.zRot = 0.0F;
             }
         } else if (entity.isCharging()) {
-            eruptionProgress = 0.05F; // Ground trembling crest
+            eruptionProgress = 0.05F;
         }
 
-        float yOffset = (1.0F - eruptionProgress) * 152.0F;
+        float yOffset = (1.0F - eruptionProgress) * 156.0F;
         this.pillar.y = 24.0F + yOffset;
     }
 

@@ -163,6 +163,22 @@ public class MagicCircleBlock extends BaseEntityBlock {
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
 
+        // Dungeon-protected circles cannot be modified (sheared/expanded/overwritten) in survival,
+        // while still allowing mana infusion via staves or mana crystals below.
+        if (stack.is(Items.SHEARS)
+                || stack.is(ModItems.BLANK_CANVAS.get())
+                || stack.is(Items.PAPER)
+                || stack.is(ModItems.INSCRIBED_MANUSCRIPT.get())) {
+            if (level.getBlockEntity(centerPos) instanceof MagicCircleBlockEntity cbe
+                    && cbe.isDungeonProtected()
+                    && (player == null || !player.isCreative())) {
+                if (!level.isClientSide() && player != null) {
+                    player.displayClientMessage(Component.translatable("message.mushokucraft.dungeon_circle_immutable"), true);
+                }
+                return ItemInteractionResult.sidedSuccess(level.isClientSide());
+            }
+        }
+
         // 1. Cutting off the paper underlay with shears
         if (stack.is(Items.SHEARS)) {
             if (!centerState.getValue(SHEARED)) {
@@ -677,6 +693,20 @@ public class MagicCircleBlock extends BaseEntityBlock {
                                 String.format("%.0f", req),
                                 pct), true);
                     }
+                } else if (circleBE.isDungeonEntranceMode()) {
+                    float req = circleBE.calculateTotalRequiredMana(level);
+                    int pct = (int) ((currentMana / Math.max(1.0f, req)) * 100);
+                    player.displayClientMessage(Component.translatable("message.mushokucraft.dungeon_entrance_circle_status",
+                            String.format("%.0f", currentMana),
+                            String.format("%.0f", req),
+                            pct), true);
+                } else if (circleBE.isDungeonReturnMode()) {
+                    float req = circleBE.calculateTotalRequiredMana(level);
+                    int pct = (int) ((currentMana / Math.max(1.0f, req)) * 100);
+                    player.displayClientMessage(Component.translatable("message.mushokucraft.dungeon_return_circle_status",
+                            String.format("%.0f", currentMana),
+                            String.format("%.0f", req),
+                            pct), true);
                 } else if (InscribedManuscriptItem.isTeleportType(circleBE.getCircleTypeId()) && linked == null) {
                     player.displayClientMessage(Component.translatable("message.mushokucraft.circle_not_linked"), true);
                 } else if (InscribedManuscriptItem.isTeleportType(circleBE.getCircleTypeId()) && !circleBE.isDestinationValid(level)) {
@@ -827,16 +857,19 @@ public class MagicCircleBlock extends BaseEntityBlock {
 
         if (!level.isClientSide()) {
             if (level.getBlockEntity(centerPos) instanceof MagicCircleBlockEntity circleBE) {
+                boolean protectedCircle = circleBE.isDungeonProtected() && (player == null || !player.isCreative());
                 // Deactivate barrier if active
                 if (circleBE.isBarrierActive()) {
                     circleBE.deactivateBarrier(level, false);
                 }
 
                 // 1. Immediately unlink the remote partner circle in the process!
-                unlinkRemoteCircle(level, centerPos, circleBE);
+                if (!protectedCircle) {
+                    unlinkRemoteCircle(level, centerPos, circleBE);
+                }
 
-                // 2. Drop item in survival
-                if (!player.isCreative()) {
+                // 2. Drop item in survival (skip for dungeon-protected circles)
+                if (player != null && !player.isCreative() && !protectedCircle) {
                     boolean isSheared = state.hasProperty(SHEARED) && state.getValue(SHEARED);
                     if (centerState.is(this) && centerState.hasProperty(SHEARED) && centerState.getValue(SHEARED)) {
                         isSheared = true;
@@ -915,7 +948,9 @@ public class MagicCircleBlock extends BaseEntityBlock {
                     if (circleBE.isBarrierActive()) {
                         circleBE.deactivateBarrier(level, false);
                     }
-                    unlinkRemoteCircle(level, pos, circleBE);
+                    if (!circleBE.isDungeonProtected()) {
+                        unlinkRemoteCircle(level, pos, circleBE);
+                    }
                 }
 
                 // If center removed, clean up surrounding blocks if 3x3
@@ -951,8 +986,9 @@ public class MagicCircleBlock extends BaseEntityBlock {
             boolean isAnchorActive = circleBE.isSoulAnchor();
             boolean isAnchorCandidate = circleBE.hasSoulAnchorType();
             boolean hasLayers = circleBE.hasAdditionalLayers();
+            boolean isDungeonEntrance = circleBE.isDungeonEntranceMode() || circleBE.isDungeonReturnMode();
 
-            if (circleBE.getLinkedPos() != null || circleBE.getCurrentMana() > 0 || isGateCandidate || isAnchorCandidate || hasLayers) {
+            if (circleBE.getLinkedPos() != null || circleBE.getCurrentMana() > 0 || isGateCandidate || isAnchorCandidate || hasLayers || isDungeonEntrance) {
                 // If Soul Anchor is active (multi-layered and stable):
                 if (isAnchorActive) {
                     if (random.nextFloat() < 0.65f) {

@@ -106,6 +106,13 @@ public class MushokuJeiPlugin implements IModPlugin {
 
         List<ItemStack> cores = List.of(
                 new ItemStack(ModItems.SABERTOOTH_CORE.get()),
+                new ItemStack(ModItems.ARCANE_TOAD_CORE.get()),
+                new ItemStack(ModItems.ENT_CORE.get()),
+                new ItemStack(ModItems.RED_DRAGON_CORE.get()),
+                new ItemStack(ModItems.RIFT_STALKER_CORE.get()),
+                new ItemStack(ModItems.MANATITE_HYDRA_CORE.get()),
+                new ItemStack(ModItems.LIVING_AEGIS_CORE.get()),
+                new ItemStack(ModItems.BASTION_ARCHON_CORE.get()),
                 ItemStack.EMPTY
         );
 
@@ -141,10 +148,22 @@ public class MushokuJeiPlugin implements IModPlugin {
                 Component.translatable("jei.mushokucraft.info.earth_magic_book"));
         registration.addIngredientInfo(ModItems.WIND_MAGIC_BOOK.get(),
                 Component.translatable("jei.mushokucraft.info.wind_magic_book"));
+        registration.addIngredientInfo(ModItems.HEALING_MAGIC_BOOK.get(),
+                Component.translatable("jei.mushokucraft.info.healing_magic_book"));
+        registration.addIngredientInfo(ModItems.ANCIENT_BARRIER_GRIMOIRE.get(),
+                Component.translatable("jei.mushokucraft.info.ancient_barrier_grimoire"));
 
         // Sword God Scroll
         registration.addIngredientInfo(ModItems.SWORD_GOD_SCROLL.get(),
                 Component.translatable("jei.mushokucraft.info.sword_god_scroll"));
+
+        // North God Scroll
+        registration.addIngredientInfo(ModItems.NORTH_GOD_SCROLL.get(),
+                Component.translatable("jei.mushokucraft.info.north_god_scroll"));
+
+        // Water God Scroll
+        registration.addIngredientInfo(ModItems.WATER_GOD_SCROLL.get(),
+                Component.translatable("jei.mushokucraft.info.water_god_scroll"));
 
         // Manuscripts & Canvas
         registration.addIngredientInfo(ModItems.BLANK_CANVAS.get(),
@@ -167,6 +186,20 @@ public class MushokuJeiPlugin implements IModPlugin {
                 Component.translatable("jei.mushokucraft.info.hunting_knife"));
         registration.addIngredientInfo(ModItems.SABERTOOTH_CORE.get(),
                 Component.translatable("jei.mushokucraft.info.sabertooth_core"));
+        registration.addIngredientInfo(ModItems.ARCANE_TOAD_CORE.get(),
+                Component.translatable("jei.mushokucraft.info.arcane_toad_core"));
+        registration.addIngredientInfo(ModItems.ENT_CORE.get(),
+                Component.translatable("jei.mushokucraft.info.ent_core"));
+        registration.addIngredientInfo(ModItems.RED_DRAGON_CORE.get(),
+                Component.translatable("jei.mushokucraft.info.red_dragon_core"));
+        registration.addIngredientInfo(ModItems.RIFT_STALKER_CORE.get(),
+                Component.translatable("jei.mushokucraft.info.rift_stalker_core"));
+        registration.addIngredientInfo(ModItems.MANATITE_HYDRA_CORE.get(),
+                Component.translatable("jei.mushokucraft.info.manatite_hydra_core"));
+        registration.addIngredientInfo(ModItems.LIVING_AEGIS_CORE.get(),
+                Component.translatable("jei.mushokucraft.info.living_aegis_core"));
+        registration.addIngredientInfo(ModItems.BASTION_ARCHON_CORE.get(),
+                Component.translatable("jei.mushokucraft.info.bastion_archon_core"));
         registration.addIngredientInfo(ModItems.SABERTOOTH_LEATHER.get(),
                 Component.translatable("jei.mushokucraft.info.sabertooth_leather"));
 

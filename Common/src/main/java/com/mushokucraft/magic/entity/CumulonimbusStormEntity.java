@@ -3,6 +3,8 @@ package com.mushokucraft.magic.entity;
 import com.mushokucraft.config.MushokuConfig;
 import com.mushokucraft.init.ModDamageTypes;
 import com.mushokucraft.init.ModEntities;
+import com.mushokucraft.magic.LocalizedRainStorm;
+import com.mushokucraft.magic.LocalizedRainTracker;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
@@ -18,7 +20,7 @@ import net.minecraft.world.phys.Vec3;
 
 import java.util.List;
 
-public class CumulonimbusStormEntity extends AbstractMagicProjectileEntity {
+public class CumulonimbusStormEntity extends AbstractMagicProjectileEntity implements LocalizedRainStorm {
 
     private int tickCounter = 0;
 
@@ -35,23 +37,27 @@ public class CumulonimbusStormEntity extends AbstractMagicProjectileEntity {
     @Override
     public void tick() {
         super.tick();
-        
+
         if (this.isCharging()) {
-            // Keep the entity slightly above the owner's position
-            if (this.getOwner() != null) {
-                this.setPos(this.getOwner().getX(), this.getOwner().getEyeY() + 0.1, this.getOwner().getZ());
+            Entity owner = this.getOwner();
+            if (owner != null) {
+                if (!this.level().isClientSide && !owner.isAlive()) {
+                    this.discard();
+                    return;
+                }
+                // Keep the entity slightly above the owner's position
+                this.setPos(owner.getX(), owner.getEyeY() + 0.1, owner.getZ());
+            } else if (!this.level().isClientSide) {
+                this.discard();
+                return;
             }
 
+            LocalizedRainTracker.track(this);
+
             if (!this.level().isClientSide) {
-                if (this.level() instanceof ServerLevel serverLevel) {
-                    if (!serverLevel.isRaining()) {
-                        serverLevel.setWeatherParameters(0, 6000, true, true);
-                    }
-                }
-                
                 tickCounter++;
                 int interval = MushokuConfig.CUMULONIMBUS_STRIKE_INTERVAL_TICKS.get();
-                
+
                 // Strike every 'interval' ticks.
                 if (tickCounter >= interval) {
                     tickCounter = 0;
@@ -59,9 +65,74 @@ public class CumulonimbusStormEntity extends AbstractMagicProjectileEntity {
                 }
             }
         } else {
+            LocalizedRainTracker.untrack(this);
             // If it's not charging (released), it should immediately dissipate.
-            this.discard();
+            if (!this.level().isClientSide) {
+                this.discard();
+            }
         }
+    }
+
+    public static float getCloudScale(float chargeScale) {
+        return 12.0F + (chargeScale - 1.0F) * 2.5F;
+    }
+
+    @Override
+    public Level getStormLevel() {
+        return this.level();
+    }
+
+    @Override
+    public boolean isStormActive() {
+        return !this.isRemoved() && this.isAlive() && this.isCharging();
+    }
+
+    @Override
+    public double getStormX() {
+        return this.getX();
+    }
+
+    @Override
+    public double getStormY() {
+        return this.getY();
+    }
+
+    @Override
+    public double getStormZ() {
+        return this.getZ();
+    }
+
+    @Override
+    public double getStormPrevX() {
+        return this.xo;
+    }
+
+    @Override
+    public double getStormPrevY() {
+        return this.yo;
+    }
+
+    @Override
+    public double getStormPrevZ() {
+        return this.zo;
+    }
+
+    @Override
+    public int getStormTickCount() {
+        return this.tickCount;
+    }
+
+    @Override
+    public double getRainRadius() {
+        double baseRadius = MushokuConfig.CUMULONIMBUS_RAIN_RADIUS.get();
+        double scaleFactor = Math.max(0.5, getCloudScale(this.getChargeScale()) / 17.0);
+        return baseRadius * scaleFactor;
+    }
+
+    @Override
+    public double getCloudRainTopY(double entityY) {
+        float yScale = getCloudScale(this.getChargeScale()) * 0.6F;
+        return entityY + 22.0 + 0.9 * yScale;
     }
 
     private void strikeLightning() {
@@ -120,9 +191,7 @@ public class CumulonimbusStormEntity extends AbstractMagicProjectileEntity {
 
     @Override
     public void remove(RemovalReason reason) {
-        if (!this.level().isClientSide && this.level() instanceof ServerLevel serverLevel) {
-            serverLevel.setWeatherParameters(6000, 0, false, false);
-        }
+        LocalizedRainTracker.untrack(this);
         super.remove(reason);
     }
 }

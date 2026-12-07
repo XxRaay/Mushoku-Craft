@@ -29,6 +29,9 @@ public record SaveCanvasDraftPacket(byte[] gridData, int spentInkSacs, boolean i
     }
 
     public void handle(ServerPlayer player) {
+        if (gridData == null || gridData.length != MagicCirclePattern.TOTAL_PIXELS) {
+            return;
+        }
         InteractionHand hand = isMainHand ? InteractionHand.MAIN_HAND : InteractionHand.OFF_HAND;
         ItemStack canvasStack = player.getItemInHand(hand);
 
@@ -41,6 +44,7 @@ public record SaveCanvasDraftPacket(byte[] gridData, int spentInkSacs, boolean i
         }
 
         MagicCirclePattern pattern = new MagicCirclePattern(gridData);
-        BlankCanvasItem.saveDraft(canvasStack, pattern, spentInkSacs);
+        int serverSpentInkSacs = BlankCanvasItem.getSpentInkSacs(canvasStack);
+        BlankCanvasItem.saveDraft(canvasStack, pattern, serverSpentInkSacs);
     }
 }
